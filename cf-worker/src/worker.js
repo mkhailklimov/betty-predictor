@@ -515,8 +515,124 @@ export default {
         if (!current) {
           await env.DB.prepare('INSERT OR IGNORE INTO league_members (user_id, league_id) VALUES (?, ?)')
             .bind(user.id, leagueId).run();
+          // release 2.3: joined with the admin's link, so any open request is done
+          await env.DB.prepare(
+            `UPDATE league_requests SET status = 'approved', decided_at = datetime('now')
+             WHERE user_id = ? AND status = 'pending'`
+          ).bind(user.id).run().catch(() => {});
         }
         return json({ ok: true, league_id: leagueId, name: league.name, joined: !current });
+      }
+
+      // --- Leagues v2 (release 2.3): list, apply, admin approves ---
+      // GET /api/leagues  every league with its size and the caller's status in it.
+      if (method === 'GET' && path === '/api/leagues') {
+        const me = await leagueCaller(request, env);
+        if (!me) return json({ detail: 'Unauthorized' }, 401);
+        const { results } = await env.DB.prepare(
+          `SELECT l.id, l.name, l.season_start_week, l.admin_user_id,
+                  (SELECT COUNT(*) FROM league_members lm JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL
+                    WHERE lm.league_id = l.id) AS members
+           FROM leagues l ORDER BY l.created_at`
+        ).all();
+        const mine = await leagueMine(env, me.id);
+        return json({
+          my_league: mine.league_id,
+          leagues: results.map((l) => ({
+            id: l.id, name: l.name, season_start_week: l.season_start_week, members: l.members,
+            my_status: leagueStatus(mine, l.id), is_admin: !!l.admin_user_id && l.admin_user_id === me.id,
+          })),
+        });
+      }
+
+      // GET /api/leagues/<id>  the league, its table (open to every player), the caller's status,
+      // and for the league admin the open join requests.
+      const leagueDetail = path.match(/^\/api\/leagues\/([a-z0-9_-]{2,32})$/);
+      if (method === 'GET' && leagueDetail) {
+        const me = await leagueCaller(request, env);
+        if (!me) return json({ detail: 'Unauthorized' }, 401);
+        const league = await env.DB.prepare('SELECT * FROM leagues WHERE id = ?').bind(leagueDetail[1]).first();
+        if (!league) return json({ detail: 'League not found' }, 404);
+        const table = await leagueTable(env, league, me.id);
+        const mine = await leagueMine(env, me.id);
+        const isAdmin = !!league.admin_user_id && league.admin_user_id === me.id;
+        let requests = [];
+        if (isAdmin) {
+          const r = await env.DB.prepare(
+            `SELECT lr.id, lr.user_id, lr.created_at, u.username, u.fav_team
+             FROM league_requests lr JOIN users u ON u.id = lr.user_id
+             WHERE lr.league_id = ? AND lr.status = 'pending' ORDER BY lr.created_at`
+          ).bind(league.id).all();
+          requests = r.results.map((x) => ({ id: x.id, user_id: x.user_id, username: x.username,
+            fav_team: x.fav_team || null, created_at: x.created_at }));
+        }
+        const admin = league.admin_user_id
+          ? await env.DB.prepare('SELECT username FROM users WHERE id = ?').bind(league.admin_user_id).first()
+          : null;
+        return json({
+          league: { id: league.id, name: league.name, season_start_week: league.season_start_week,
+                    members: table.length, admin_name: admin ? admin.username : null },
+          table,
+          my_status: leagueStatus(mine, league.id),
+          my_league: mine.league_id,
+          is_admin: isAdmin,
+          requests,
+        });
+      }
+
+      // POST /api/leagues/<id>/apply  ask the league admin to let the caller in.
+      const leagueApply = path.match(/^\/api\/leagues\/([a-z0-9_-]{2,32})\/apply$/);
+      if (method === 'POST' && leagueApply) {
+        const me = await leagueCaller(request, env);
+        if (!me) return json({ detail: 'Unauthorized' }, 401);
+        const league = await env.DB.prepare('SELECT * FROM leagues WHERE id = ?').bind(leagueApply[1]).first();
+        if (!league) return json({ detail: 'League not found' }, 404);
+        const mine = await leagueMine(env, me.id);
+        if (mine.league_id) return json({ detail: 'Already in a league', league_id: mine.league_id }, 409);
+        await env.DB.prepare(
+          'INSERT OR IGNORE INTO league_requests (league_id, user_id) VALUES (?, ?)'
+        ).bind(league.id, me.id).run();
+        // tell the admin in Telegram, once per request (a repeat tap finds the same pending row)
+        if (league.admin_user_id && !mine.pending.includes(league.id)) {
+          const admin = await env.DB.prepare('SELECT tg_id FROM users WHERE id = ?').bind(league.admin_user_id).first();
+          await tgNotify(env, admin && admin.tg_id,
+            `${me.username || 'A player'} asks to join the ${league.name}. Open Betty, tab Leagues, to approve or decline.`);
+        }
+        return json({ ok: true, my_status: 'pending' });
+      }
+
+      // POST /api/leagues/<id>/requests/<request id> {"action": "approve" | "decline"}  league admin only.
+      const leagueDecide = path.match(/^\/api\/leagues\/([a-z0-9_-]{2,32})\/requests\/(\d+)$/);
+      if (method === 'POST' && leagueDecide) {
+        const me = await leagueCaller(request, env);
+        if (!me) return json({ detail: 'Unauthorized' }, 401);
+        const league = await env.DB.prepare('SELECT * FROM leagues WHERE id = ?').bind(leagueDecide[1]).first();
+        if (!league) return json({ detail: 'League not found' }, 404);
+        if (!league.admin_user_id || league.admin_user_id !== me.id) return json({ detail: 'League admin only' }, 403);
+        const body = await request.json().catch(() => ({}));
+        const action = String(body.action || '');
+        if (action !== 'approve' && action !== 'decline') return json({ detail: 'Invalid action' }, 400);
+        const req = await env.DB.prepare(
+          `SELECT * FROM league_requests WHERE id = ? AND league_id = ? AND status = 'pending'`
+        ).bind(Number(leagueDecide[2]), league.id).first();
+        if (!req) return json({ detail: 'Request not found' }, 404);
+        let status = action === 'approve' ? 'approved' : 'declined';
+        if (action === 'approve') {
+          const other = await env.DB.prepare('SELECT league_id FROM league_members WHERE user_id = ?').bind(req.user_id).first();
+          if (other && other.league_id !== league.id) status = 'cancelled';   // joined another league meanwhile
+          else await env.DB.prepare('INSERT OR IGNORE INTO league_members (user_id, league_id) VALUES (?, ?)')
+            .bind(req.user_id, league.id).run();
+        }
+        await env.DB.prepare(
+          `UPDATE league_requests SET status = ?, decided_at = datetime('now'), decided_by = ? WHERE id = ?`
+        ).bind(status, me.id, req.id).run();
+        if (status === 'approved' || status === 'declined') {
+          const player = await env.DB.prepare('SELECT tg_id FROM users WHERE id = ?').bind(req.user_id).first();
+          await tgNotify(env, player && player.tg_id, status === 'approved'
+            ? `You are in the ${league.name}. Open Betty, tab Leagues, to see the table.`
+            : `Your request to join the ${league.name} was declined. You still play for the weekly Stars with everyone.`);
+        }
+        return json({ ok: true, status });
       }
 
       // GET /api/league/me  the player's league and its season table (all members ranked).
@@ -1435,6 +1551,66 @@ async function resolveTgId(request, env) {
 async function resolveAuth(request, env) {
   return await resolveTgId(request, env);
 }
+// --- Leagues v2 helpers (release 2.3) ---
+async function leagueCaller(request, env) {
+  const token = await resolveTgIdStr(request, env);
+  if (!token) return null;
+  return env.DB.prepare('SELECT id, tg_id, username FROM users WHERE tg_id = ?').bind(token).first();
+}
+
+// The caller's league (one per player) and the leagues they asked to join.
+async function leagueMine(env, userId) {
+  const m = await env.DB.prepare('SELECT league_id FROM league_members WHERE user_id = ?').bind(userId).first();
+  const { results } = await env.DB.prepare(
+    `SELECT league_id FROM league_requests WHERE user_id = ? AND status = 'pending'`
+  ).bind(userId).all();
+  return { league_id: m ? m.league_id : null, pending: results.map((r) => r.league_id) };
+}
+
+// member / other_league / pending / none
+function leagueStatus(mine, leagueId) {
+  if (mine.league_id === leagueId) return 'member';
+  if (mine.league_id) return 'other_league';
+  if (mine.pending.includes(leagueId)) return 'pending';
+  return 'none';
+}
+
+// Season table: members ranked by points from season_start_week on (same as /api/league/me).
+async function leagueTable(env, league, meId) {
+  const { results } = await env.DB.prepare(
+    `SELECT lm.user_id, u.username, u.fav_team, u.is_premium, lm.joined_at,
+            COUNT(gc.week_id) AS weeks_played,
+            COALESCE(SUM(gc.total_points), 0) AS points,
+            COALESCE(SUM(gc.correct_outcomes), 0) AS correct_results,
+            COALESCE(SUM(gc.correct_scores), 0) AS exact_scores
+     FROM league_members lm
+     JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL
+     LEFT JOIN gold_champions gc ON gc.user_id = lm.user_id AND gc.week_id >= ?
+     WHERE lm.league_id = ?
+     GROUP BY lm.user_id
+     ORDER BY points DESC, exact_scores DESC, correct_results DESC, lm.joined_at ASC`
+  ).bind(league.season_start_week, league.id).all();
+  return results.map((r, i) => ({
+    rank: i + 1, user_id: r.user_id, username: r.username, fav_team: r.fav_team || null,
+    is_premium: r.is_premium === 1, weeks_played: r.weeks_played, points: r.points,
+    correct_results: r.correct_results, exact_scores: r.exact_scores, is_me: r.user_id === meId,
+  }));
+}
+
+// A plain bot message to a Telegram player (browser guests have no chat). Never throws.
+async function tgNotify(env, tgId, text) {
+  if (!env.BOT_TOKEN || !tgId || !/^\d+$/.test(String(tgId))) return;
+  try {
+    await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: String(tgId), text }),
+    });
+  } catch (e) {
+    console.error('tgNotify failed:', e && e.message);
+  }
+}
+
 async function resolveTgIdStr(request, env) {
   const r = await resolveTgId(request, env);
   return r ? r.tgId : null;
