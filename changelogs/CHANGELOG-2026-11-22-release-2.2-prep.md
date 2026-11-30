@@ -161,3 +161,7 @@ Files: `frontend/public/avatars/clubs/*.png` (512 px), `frontend/src/styles/Chal
 - OPEN: owner pays week 48 (Th7Arvin 100, Belle_Ebene 50) -> then betty-admin.sh paid 2026_48 1 / paid 2026_48 2.
 - NEXT (2.3, branch release-2.3, worktree C:/Users/mihel/betty-2.3): Apply to join + admin approve/decline + admin vs member invites + bot notices; server done there (bc86aa4) but main moved on (leagues list endpoints now on main): rebase release-2.3 on main before continuing; migration 0012 needs owner OK.
 - Week 49 results: close on Mon 7 Dec (or per match if the owner wants league points sooner).
+
+## 30 Nov (later): league Week column counts picks right away
+- Leagues table: Week = weeks with at least one pick from season start (challenge_predictions), no longer waits for the week close (gold_champions). Points/Results/Exact still come at close.
+- main 50a3ad3, dev worker + LIVE worker deployed 30 Nov, checked on the live site in the browser: Master League 7 players, AN_A73 the only one at 0.
