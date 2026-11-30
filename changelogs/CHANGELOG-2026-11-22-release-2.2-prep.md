@@ -165,3 +165,7 @@ Files: `frontend/public/avatars/clubs/*.png` (512 px), `frontend/src/styles/Chal
 ## 30 Nov (later): league Week column counts picks right away
 - Leagues table: Week = weeks with at least one pick from season start (challenge_predictions), no longer waits for the week close (gold_champions). Points/Results/Exact still come at close.
 - main 50a3ad3, dev worker + LIVE worker deployed 30 Nov, checked on the live site in the browser: Master League 7 players, AN_A73 the only one at 0.
+
+## 30 Nov: week 48 PAID
+- Owner paid Th7Arvin 100 and Belle_Ebene 50 Stars. Marked `paid 2026_48 1` and `paid 2026_48 2` (changed 1 each).
+- Personal messages given: Arvin invited to pick a team avatar (he has no PRO yet, is_premium 0 - gift needs owner OK); Belle_Ebene invited to @bettyscores_channel and to bring friends.
