@@ -576,13 +576,15 @@ export default {
         // Ties: more exact scores, then more correct results, then who joined first.
         const { results } = await env.DB.prepare(
           `SELECT lm.user_id, u.username, u.fav_team, u.is_premium, lm.joined_at,
-                  COUNT(gc.week_id) AS weeks_played,
+                  (SELECT COUNT(DISTINCT c.week_id) FROM challenge_predictions cp JOIN challenges c ON c.id = cp.challenge_id
+                    WHERE cp.user_id = lm.user_id AND c.week_id >= l_start.w) AS weeks_played,
                   COALESCE(SUM(gc.total_points), 0) AS points,
                   COALESCE(SUM(gc.correct_outcomes), 0) AS correct_results,
                   COALESCE(SUM(gc.correct_scores), 0) AS exact_scores
            FROM league_members lm
            JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL
-           LEFT JOIN gold_champions gc ON gc.user_id = lm.user_id AND gc.week_id >= ?
+           CROSS JOIN (SELECT ? AS w) l_start
+           LEFT JOIN gold_champions gc ON gc.user_id = lm.user_id AND gc.week_id >= l_start.w
            WHERE lm.league_id = ?
            GROUP BY lm.user_id
            ORDER BY points DESC, exact_scores DESC, correct_results DESC, lm.joined_at ASC`
@@ -1510,13 +1512,15 @@ function leagueStatus(mine, leagueId) {
 async function leagueTable(env, league, meId) {
   const { results } = await env.DB.prepare(
     `SELECT lm.user_id, u.username, u.fav_team, u.is_premium, lm.joined_at,
-            COUNT(gc.week_id) AS weeks_played,
+            (SELECT COUNT(DISTINCT c.week_id) FROM challenge_predictions cp JOIN challenges c ON c.id = cp.challenge_id
+                    WHERE cp.user_id = lm.user_id AND c.week_id >= l_start.w) AS weeks_played,
             COALESCE(SUM(gc.total_points), 0) AS points,
             COALESCE(SUM(gc.correct_outcomes), 0) AS correct_results,
             COALESCE(SUM(gc.correct_scores), 0) AS exact_scores
      FROM league_members lm
      JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL
-     LEFT JOIN gold_champions gc ON gc.user_id = lm.user_id AND gc.week_id >= ?
+     CROSS JOIN (SELECT ? AS w) l_start
+           LEFT JOIN gold_champions gc ON gc.user_id = lm.user_id AND gc.week_id >= l_start.w
      WHERE lm.league_id = ?
      GROUP BY lm.user_id
      ORDER BY points DESC, exact_scores DESC, correct_results DESC, lm.joined_at ASC`
