@@ -519,6 +519,49 @@ export default {
         return json({ ok: true, league_id: leagueId, name: league.name, joined: !current });
       }
 
+      // --- Leagues list (30 Nov): every player sees every league and its table; joining is by invitation ---
+      // GET /api/leagues  every league with its size and the caller's status in it.
+      if (method === 'GET' && path === '/api/leagues') {
+        const me = await leagueCaller(request, env);
+        if (!me) return json({ detail: 'Unauthorized' }, 401);
+        const { results } = await env.DB.prepare(
+          `SELECT l.*,
+                  (SELECT COUNT(*) FROM league_members lm JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL
+                    WHERE lm.league_id = l.id) AS members
+           FROM leagues l ORDER BY l.created_at`
+        ).all();
+        const mine = await leagueMine(env, me.id);
+        return json({
+          my_league: mine.league_id,
+          leagues: results.map((l) => ({
+            id: l.id, name: l.name, season_start_week: l.season_start_week, members: l.members,
+            my_status: leagueStatus(mine, l.id), is_admin: !!l.admin_user_id && l.admin_user_id === me.id,
+          })),
+        });
+      }
+
+      // GET /api/leagues/<id>  the league and its table, open to every player, plus the caller's status.
+      const leagueDetail = path.match(/^\/api\/leagues\/([a-z0-9_-]{2,32})$/);
+      if (method === 'GET' && leagueDetail) {
+        const me = await leagueCaller(request, env);
+        if (!me) return json({ detail: 'Unauthorized' }, 401);
+        const league = await env.DB.prepare('SELECT * FROM leagues WHERE id = ?').bind(leagueDetail[1]).first();
+        if (!league) return json({ detail: 'League not found' }, 404);
+        const table = await leagueTable(env, league, me.id);
+        const mine = await leagueMine(env, me.id);
+        const admin = league.admin_user_id
+          ? await env.DB.prepare('SELECT username FROM users WHERE id = ?').bind(league.admin_user_id).first()
+          : null;
+        return json({
+          league: { id: league.id, name: league.name, season_start_week: league.season_start_week,
+                    members: table.length, admin_name: admin ? admin.username : null },
+          table,
+          my_status: leagueStatus(mine, league.id),
+          my_league: mine.league_id,
+          is_admin: !!league.admin_user_id && league.admin_user_id === me.id,
+        });
+      }
+
       // GET /api/league/me  the player's league and its season table (all members ranked).
       if (method === 'GET' && path === '/api/league/me') {
         const token = await resolveTgIdStr(request, env);
@@ -1435,6 +1478,56 @@ async function resolveTgId(request, env) {
 async function resolveAuth(request, env) {
   return await resolveTgId(request, env);
 }
+// --- Leagues list helpers (30 Nov; release 2.3 adds requests and admins) ---
+async function leagueCaller(request, env) {
+  const token = await resolveTgIdStr(request, env);
+  if (!token) return null;
+  return env.DB.prepare('SELECT id, tg_id, username FROM users WHERE tg_id = ?').bind(token).first();
+}
+
+// The caller's league (one per player) and the leagues they asked to join (table from release 2.3).
+async function leagueMine(env, userId) {
+  const m = await env.DB.prepare('SELECT league_id FROM league_members WHERE user_id = ?').bind(userId).first();
+  let pending = [];
+  try {
+    const { results } = await env.DB.prepare(
+      `SELECT league_id FROM league_requests WHERE user_id = ? AND status = 'pending'`
+    ).bind(userId).all();
+    pending = results.map((r) => r.league_id);
+  } catch (e) { /* league_requests arrives with release 2.3 */ }
+  return { league_id: m ? m.league_id : null, pending };
+}
+
+// member / other_league / pending / none
+function leagueStatus(mine, leagueId) {
+  if (mine.league_id === leagueId) return 'member';
+  if (mine.league_id) return 'other_league';
+  if (mine.pending.includes(leagueId)) return 'pending';
+  return 'none';
+}
+
+// Season table: members ranked by points from season_start_week on (same as /api/league/me).
+async function leagueTable(env, league, meId) {
+  const { results } = await env.DB.prepare(
+    `SELECT lm.user_id, u.username, u.fav_team, u.is_premium, lm.joined_at,
+            COUNT(gc.week_id) AS weeks_played,
+            COALESCE(SUM(gc.total_points), 0) AS points,
+            COALESCE(SUM(gc.correct_outcomes), 0) AS correct_results,
+            COALESCE(SUM(gc.correct_scores), 0) AS exact_scores
+     FROM league_members lm
+     JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL
+     LEFT JOIN gold_champions gc ON gc.user_id = lm.user_id AND gc.week_id >= ?
+     WHERE lm.league_id = ?
+     GROUP BY lm.user_id
+     ORDER BY points DESC, exact_scores DESC, correct_results DESC, lm.joined_at ASC`
+  ).bind(league.season_start_week, league.id).all();
+  return results.map((r, i) => ({
+    rank: i + 1, user_id: r.user_id, username: r.username, fav_team: r.fav_team || null,
+    is_premium: r.is_premium === 1, weeks_played: r.weeks_played, points: r.points,
+    correct_results: r.correct_results, exact_scores: r.exact_scores, is_me: r.user_id === meId,
+  }));
+}
+
 async function resolveTgIdStr(request, env) {
   const r = await resolveTgId(request, env);
   return r ? r.tgId : null;

@@ -57,3 +57,27 @@
   margin: 0 auto 0.5rem;
   filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.4));
 }
+
+/* Leagues list (30 Nov) */
+.league-page .league-list { display: flex; flex-direction: column; gap: 0.7rem; margin-top: 0.4rem; }
+.league-page .league-card {
+  display: flex; align-items: center; gap: 0.9rem; width: 100%;
+  padding: 0.75rem 0.9rem; border-radius: 14px; cursor: pointer; text-align: left;
+  background: rgba(236, 243, 158, 0.07); border: 1px solid rgba(236, 243, 158, 0.25); color: inherit;
+}
+.league-page .league-card:active { transform: scale(0.99); }
+.league-page .league-card__crest {
+  width: 64px; height: 64px; object-fit: contain; flex: 0 0 64px;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
+}
+.league-page .league-card__text { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 0; }
+.league-page .league-card__name { font-size: 1.05rem; font-weight: 800; color: #ECF39E; }
+.league-page .league-card__meta { font-size: 0.8rem; color: #b6cf7c; display: flex; gap: 0.5rem; align-items: center; }
+.league-page .league-card__mine {
+  font-size: 0.65rem; font-weight: 700; color: #1d3a1a; background: #ECF39E; border-radius: 4px; padding: 1px 6px;
+}
+.league-page .league-card__arrow { font-size: 1.6rem; color: #ECF39E; opacity: 0.7; }
+.league-page .league-back {
+  background: none; border: none; color: #b6cf7c; font-size: 0.85rem; cursor: pointer; padding: 0.2rem 0; margin-bottom: 0.3rem;
+}
+.league-page .league-join-note { margin-top: 1rem; }

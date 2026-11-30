@@ -1,6 +1,6 @@
 import axios from 'axios'
 import WebApp from '@twa-dev/sdk'
-import { User, Match, Prediction, LeaderboardEntry, ChampionsResponse, WeekResponse, ChallengesResponse, LeagueResponse } from '../types'
+import { User, Match, Prediction, LeaderboardEntry, ChampionsResponse, WeekResponse, ChallengesResponse, LeagueResponse, LeagueListItem, LeagueDetail } from '../types'
 
 // Host-based API routing: prod domain → prod Worker, everything else → dev Worker.
 // Lets the `dev` branch's preview URL hit the dev API without a separate env var.
@@ -116,6 +116,8 @@ export const leagueApi = {
   join: (league: string) =>
     api.post<{ ok: boolean; league_id: string; name: string; joined: boolean }>('/api/league/join', { league }),
   getMine: () => api.get<LeagueResponse>('/api/league/me'),
+  list: () => api.get<{ my_league: string | null; leagues: LeagueListItem[] }>('/api/leagues'),
+  get: (id: string) => api.get<LeagueDetail>(`/api/leagues/${id}`),
 }
 
 // Payments API

@@ -152,6 +152,7 @@ function App() {
             } catch (leagueErr) {
               console.error('League join failed (non-fatal):', leagueErr)
             }
+            try { sessionStorage.setItem('betty_open_league', leagueToJoin.current) } catch {}
             leagueToJoin.current = undefined
             navigateTo('league')
           }

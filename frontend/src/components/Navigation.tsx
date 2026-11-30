@@ -36,7 +36,7 @@ export const Navigation: React.FC<NavigationProps> = ({ currentPage, onPageChang
         className={`nav-button ${currentPage === 'league' ? 'active' : ''}`}
         onClick={() => onPageChange('league')}
       >
-        <span className="icon">&#128737;</span>
+        <span className="icon">&#128737;&#65039;</span>
         <span className="label">Leagues</span>
       </button>
       <button

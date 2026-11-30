@@ -110,6 +110,22 @@ export interface LeagueResponse {
   table: LeagueRow[]
 }
 
+// Leagues list (30 Nov): every player sees every league; joining is by invitation.
+export type LeagueStatus = 'member' | 'other_league' | 'pending' | 'none'
+
+export interface LeagueListItem extends League {
+  my_status: LeagueStatus
+  is_admin: boolean
+}
+
+export interface LeagueDetail {
+  league: League & { admin_name: string | null }
+  table: LeagueRow[]
+  my_status: LeagueStatus
+  my_league: string | null
+  is_admin: boolean
+}
+
 export interface ChampionsResponse {
   week_id: string | null
   results: ChampionEntry[]

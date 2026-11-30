@@ -91,7 +91,7 @@ export const OutsideTelegramScreen: React.FC<OutsideTelegramScreenProps> = ({ on
           ['play',        '\u26BD', 'Play'],
           ['champions',   '\uD83C\uDFC6', 'Champions'],
           ['leaderboard', '\u2B50', 'Hall of Fame'],
-          ['leagues',     '\uD83D\uDEE1', 'Leagues'],
+          ['leagues',     '\uD83D\uDEE1\uFE0F', 'Leagues'],
           ['rules',       '\uD83D\uDCD6', 'Rules & Privacy'],
         ] as [Section, string, string][]).map(([key, icon, label]) => (
           <button
