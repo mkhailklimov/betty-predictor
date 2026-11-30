@@ -28,10 +28,10 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PROD_BRANCH="release-2.1"
+PROD_BRANCH="main"
 prod_guard() {
   local b; b="$(git -C "$ROOT" rev-parse --abbrev-ref HEAD)"
-  [ "$b" = "$PROD_BRANCH" ] || { echo "Live deploy refused: on '$b', live comes from '$PROD_BRANCH' (2.2 is dev only until 30 Nov)." >&2; exit 3; }
+  [ "$b" = "$PROD_BRANCH" ] || { echo "Live deploy refused: on '$b', live comes from '$PROD_BRANCH' (release 2.2 live since 30 Nov)." >&2; exit 3; }
 }
 API="https://api.bettyscores.com"
 TOKEN_FILE="$ROOT/cf-worker/.admin-token"
