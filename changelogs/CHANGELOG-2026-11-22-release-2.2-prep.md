@@ -140,3 +140,10 @@ Files: `frontend/public/avatars/clubs/*.png` (512 px), `frontend/src/styles/Chal
 - Open question still: league table visible before joining? (assumed yes, built that way).
 - Week 48 closed (Th7Arvin 100, Belle_Ebene 50). Congrats texts given (channel + personal). Owner PAYS TOMORROW -> then mark: betty-admin.sh paid 2026_48 1 and paid 2026_48 2.
 - MON 30 NOV ORDER: (week 48 already closed) PROD_BRANCH=main, deploy-worker + deploy-frontend from betty-predictor (note: local checkout is on branch fix/task1-kickoff-lock pushing HEAD:main; check the guard and that HEAD == origin/main); check live at 3x (cards, League tab dragon crest, Get avatar for 50 Stars); tell owner Arvin can post t.me/bettyscores_bot/app?startapp=league_master; mark week 48 paid after owner confirms.
+
+## 30 Nov: RELEASE 2.2 LIVE
+- PROD_BRANCH set to main (c321e53); local checkout now on branch main (= origin/main).
+- deploy-worker (version fed62f1a) + deploy-frontend (https://9a6b07fd.betty-scores-app.pages.dev) from main c321e53.
+- Checked live: /api/league/me and /api/payments/status answer (401 without login = new code), challenges 200, dragon crest 200; app bundle has the League tab and "Get avatar for 50 Stars"; screenshots at 3x: Play card (week 49, Chelsea v Crystal Palace, 0:0 auto-pick) + League tab (dragon, Master League, table, Invite friends); tab bar Play | Champions | Hall of Fame | League | Rules.
+- Arvin can post now: t.me/bettyscores_bot/app?startapp=league_master
+- Live fixes from now on: betty-predictor on main (release-2.1 worktree retired).
