@@ -175,3 +175,8 @@ Files: `frontend/public/avatars/clubs/*.png` (512 px), `frontend/src/styles/Chal
 - main 326abe6, dev + LIVE frontend deployed 30 Nov, checked on app.bettyscores.com at 3x (browser version).
 - Arvin message changed: he buys the team avatar himself (50 Stars), no PRO gift.
 - harrypohhher's 50 Stars (23 Nov) sit in the @bettyscores_bot Stars balance, not the owner's account. Idea (not started): admin command for the bot's balance; paying prizes from the bot's Stars.
+
+## 30 Nov: week 48 payout detail + channel description
+- Belle_Ebene (2nd, prize 50) was sent 100 Stars: owner's Stars transfer has 100 as the minimum, no 50 option. Paid total wk48 = 200 (Th7Arvin 100 + Belle_Ebene 100).
+- For future 2nd places: same limit applies (pay 100, or find a 50-Star gift option, or pay from the bot's Stars balance - idea, not started).
+- Channel description still says "get TONn of emotions" (TON era). Owner to change it in channel settings to: "Sniff the score, catch a Star! Predict the weekly football scores, top two win Telegram Stars. Play: @bettyscores_bot". Old link previews may keep the old text.
