@@ -2,6 +2,7 @@ import React from 'react'
 import { AboutPage } from '../pages/AboutPage'
 import { ChampionsPage } from '../pages/ChampionsPage'
 import { LeaderboardPage } from '../pages/LeaderboardPage'
+import { LeaguePage } from '../pages/LeaguePage'
 import { MainPage } from '../pages/MainPage'
 import '../styles/OutsideTelegramScreen.css'
 
@@ -10,7 +11,7 @@ interface OutsideTelegramScreenProps {
   onGuest: () => void
 }
 
-type Section = 'play' | 'rules' | 'champions' | 'leaderboard'
+type Section = 'play' | 'rules' | 'champions' | 'leaderboard' | 'leagues'
 
 const isProdSite = () => window.location.hostname === 'app.bettyscores.com'
 
@@ -25,7 +26,7 @@ function getTelegramLink(): string {
 export const OutsideTelegramScreen: React.FC<OutsideTelegramScreenProps> = ({ onGuest }) => {
   const [section, setSection] = React.useState<Section>(() => {
     const tab = new URLSearchParams(window.location.search).get('tab')
-    if (tab && ['play', 'rules', 'champions', 'leaderboard'].includes(tab)) return tab as Section
+    if (tab && ['play', 'rules', 'champions', 'leaderboard', 'leagues'].includes(tab)) return tab as Section
     return 'play'
   })
 
@@ -75,6 +76,7 @@ export const OutsideTelegramScreen: React.FC<OutsideTelegramScreenProps> = ({ on
           )}
           {section === 'leaderboard' && <LeaderboardPage />}
           {section === 'champions' && <ChampionsPage />}
+          {section === 'leagues' && <LeaguePage />}
           {section === 'rules' && <AboutPage />}
         </div>
 
@@ -89,6 +91,7 @@ export const OutsideTelegramScreen: React.FC<OutsideTelegramScreenProps> = ({ on
           ['play',        '\u26BD', 'Play'],
           ['champions',   '\uD83C\uDFC6', 'Champions'],
           ['leaderboard', '\u2B50', 'Hall of Fame'],
+          ['leagues',     '\uD83D\uDEE1', 'Leagues'],
           ['rules',       '\uD83D\uDCD6', 'Rules & Privacy'],
         ] as [Section, string, string][]).map(([key, icon, label]) => (
           <button

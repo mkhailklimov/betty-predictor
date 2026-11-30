@@ -53,7 +53,7 @@ export const LeaguePage: React.FC = () => {
     return (
       <div className="leaderboard-page">
         <div className="page-header">
-          <h1>League</h1>
+          <h1>Leagues</h1>
         </div>
         <div className="empty-state">
           <div className="empty-icon">&#128737;</div>
