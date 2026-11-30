@@ -47,7 +47,7 @@ export const OutsideTelegramScreen: React.FC<OutsideTelegramScreenProps> = ({ on
       <div className="landing__pitch">
         {/* Hero */}
         <header className="landing__hero">
-          <img src="/betty-logo.png" alt="Betty" className="landing__logo" />
+          <img src="/betty-logo.png?v=ball" alt="Betty" className="landing__logo" />
           <h1 className="landing__title">Betty Scores</h1>
           <p className="landing__slogan">Sniff the Score, Catch a Star&#11088;!</p>
         </header>
