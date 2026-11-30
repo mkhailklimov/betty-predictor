@@ -1694,7 +1694,7 @@ async function rebuildMarts(env) {
       env.DB.prepare('SELECT * FROM matches').all(),
       env.DB.prepare('SELECT * FROM bronze_adjustments').all(),
       env.DB.prepare(`
-        SELECT cp.user_id, cp.points_earned, cp.created_at, c.week_id
+        SELECT cp.user_id, cp.points_earned, cp.created_at, c.week_id, c.type
         FROM challenge_predictions cp
         JOIN challenges c ON c.id = cp.challenge_id
         WHERE cp.points_earned IS NOT NULL
@@ -1791,7 +1791,13 @@ async function rebuildMarts(env) {
   for (const cp of challengePredictions) {
     const c = champRow(cp.week_id, cp.user_id);
     if (!c) continue;
-    c.total_points += Number(cp.points_earned) || 0;
+    const pts = Number(cp.points_earned) || 0;
+    c.total_points += pts;
+    // counts for the Results / Exact score columns (30 Nov): an exact score (3 points) counts once as
+    // an exact score, a correct result (1 point) as a result, so Points = Results + 3 x Exact score
+    if (cp.type === 'exact_score' && pts >= 3) c.correct_scores += 1;
+    else if (pts > 0) c.correct_outcomes += 1;
+    c.matches_predicted += 1;
     // tie-break: the earlier last pick wins, across bets and challenge picks alike
     if (cp.created_at && (!c.last_bet_at || cp.created_at > c.last_bet_at)) c.last_bet_at = cp.created_at;
   }

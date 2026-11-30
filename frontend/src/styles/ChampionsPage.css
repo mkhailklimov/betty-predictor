@@ -95,3 +95,7 @@
   border-radius: 4px;
   vertical-align: middle;
 }
+
+/* Results / Exact score / Points headers like the league table (30 Nov) */
+.results-table .table-header .col.num { font-size: 0.68rem; line-height: 1.1; }
+.results-table .col.num { width: 48px; }
