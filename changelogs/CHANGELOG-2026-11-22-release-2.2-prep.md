@@ -169,3 +169,9 @@ Files: `frontend/public/avatars/clubs/*.png` (512 px), `frontend/src/styles/Chal
 ## 30 Nov: week 48 PAID
 - Owner paid Th7Arvin 100 and Belle_Ebene 50 Stars. Marked `paid 2026_48 1` and `paid 2026_48 2` (changed 1 each).
 - Personal messages given: Arvin invited to pick a team avatar (he has no PRO yet, is_premium 0 - gift needs owner OK); Belle_Ebene invited to @bettyscores_channel and to bring friends.
+
+## 30 Nov: app logo with the football LIVE
+- The app still used the March logo (dog without ball); the football version from 10 Apr (deploy/betty-logo-512.png) was only on the landing site and catalogs. Now frontend/public/betty-logo.png = that file, src `?v=ball`.
+- main 326abe6, dev + LIVE frontend deployed 30 Nov, checked on app.bettyscores.com at 3x (browser version).
+- Arvin message changed: he buys the team avatar himself (50 Stars), no PRO gift.
+- harrypohhher's 50 Stars (23 Nov) sit in the @bettyscores_bot Stars balance, not the owner's account. Idea (not started): admin command for the bot's balance; paying prizes from the bot's Stars.
