@@ -180,3 +180,9 @@ Files: `frontend/public/avatars/clubs/*.png` (512 px), `frontend/src/styles/Chal
 - Belle_Ebene (2nd, prize 50) was sent 100 Stars: owner's Stars transfer has 100 as the minimum, no 50 option. Paid total wk48 = 200 (Th7Arvin 100 + Belle_Ebene 100).
 - For future 2nd places: same limit applies (pay 100, or find a 50-Star gift option, or pay from the bot's Stars balance - idea, not started).
 - Channel description still says "get TONn of emotions" (TON era). Owner to change it in channel settings to: "Sniff the score, catch a Star! Predict the weekly football scores, top two win Telegram Stars. Play: @bettyscores_bot". Old link previews may keep the old text.
+
+## 1 Dec: Arvin campaign result (first day)
+- Owner paid Arvin 10 TON ("grams") instead of the 500 Stars; week 48 prizes 100 + 100 Stars.
+- Since Arvin's link (30 Nov 08:13 UTC): 29 new Telegram accounts, 26 of them made week 49 picks (most 10/10). Master League = 27 members (target 100 by 31 Dec).
+- Telegram players per week: wk46 6, wk47 9, wk48 9, wk49 32 (so far). Telegram accounts before the post: 35 in total.
+- ~10 TON / 29 new players = ~0.34 TON per player. Real test: how many come back for week 50.
