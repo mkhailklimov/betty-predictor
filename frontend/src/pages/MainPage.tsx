@@ -233,7 +233,7 @@ export const MainPage: React.FC = () => {
         >
           &#8592; Prev
         </button>
-        <span className="card-nav-dots">
+        <span className={`card-nav-dots ${challenges.length > 10 ? 'card-nav-dots--many' : ''}`}>
           {challenges.map((challenge, i) => {
             const isDone = !!challenge.my_prediction
             const isLocked = isLockedAt(challenge, now)

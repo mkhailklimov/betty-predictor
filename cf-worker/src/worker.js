@@ -2239,8 +2239,8 @@ const CANDIDATES_HEADER = ['Week ID', 'Source ID', 'League', 'Kickoff UTC', 'Hom
 const CHALLENGES_HEADER = ['Week ID', 'Match Source ID', 'Type', 'Question Text', 'Options', 'Points', 'Correct Answer'];
 const RELEASE21_HEADER = ['Week_start', '#', 'Fixture', 'Challenge', 'Points', 'Picture_name', 'Kickoff UTC', 'Source ID'];
 const RELEASE21_TAB = 'Release2.1';
-// Up to 10 cards a week: six on a normal weekend, ten on a European week.
-const MAX_CHALLENGES = 10;
+// Up to 15 cards a week: usually ten; week 50 (Dec 2026) tries 15 as an experiment.
+const MAX_CHALLENGES = 15;
 
 // The week the app shows. Normally the calendar week; but once every challenge
 // of that week has kicked off and the next week is already published, players
