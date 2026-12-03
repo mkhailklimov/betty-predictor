@@ -108,3 +108,8 @@ A bold cartoon sticker of a powerful armoured fist raised high, gripping a short
 - Dev worker + frontend deployed. All 15 week 50 cards rendered on dev at 3x with mocked week data: every card has both crests; 15 dots fit at 360px width.
 - Note: Omonia (3-leaf) and Celtic (4-leaf) are both clovers on the same card, as expected.
 - Next: owner "deploy" (worker: limit 15 + avatar list; frontend: crests + dots), then `publish 2026_50 --dry`, Mon 7 Dec close week 49 then publish week 50.
+
+## 3 Dec: LIVE
+- Worker (limit 15 + avatar list) and frontend (11 crests, small dots) deployed LIVE from main a609355.
+- `publish 2026_50 --dry`: ok, 15 rows, no warnings. Live site serves the new crests and the new bundle.
+- Mon 7 Dec: close week 49 first, then week 50 publishes (cron or `publish 2026_50`).
