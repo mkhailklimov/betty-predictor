@@ -1428,6 +1428,72 @@
 "src": "/avatars/clubs/SCO_CEL.png"
 },
 {
+"code": "UCL_BAR",
+"name": "Barcelona",
+"group": "club",
+"src": "/avatars/clubs/UCL_BAR.png"
+},
+{
+"code": "UCL_PSG",
+"name": "Paris Saint-Germain",
+"group": "club",
+"src": "/avatars/clubs/UCL_PSG.png"
+},
+{
+"code": "UCL_RBL",
+"name": "RB Leipzig",
+"group": "club",
+"src": "/avatars/clubs/UCL_RBL.png"
+},
+{
+"code": "UCL_RMA",
+"name": "Real Madrid",
+"group": "club",
+"src": "/avatars/clubs/UCL_RMA.png"
+},
+{
+"code": "UCL_POR",
+"name": "FC Porto",
+"group": "club",
+"src": "/avatars/clubs/UCL_POR.png"
+},
+{
+"code": "UEL_OMO",
+"name": "Omonia Nicosia",
+"group": "club",
+"src": "/avatars/clubs/UEL_OMO.png"
+},
+{
+"code": "UEL_JAG",
+"name": "Jagiellonia Bialystok",
+"group": "club",
+"src": "/avatars/clubs/UEL_JAG.png"
+},
+{
+"code": "UEL_MIL",
+"name": "AC Milan",
+"group": "club",
+"src": "/avatars/clubs/UEL_MIL.png"
+},
+{
+"code": "UEL_PLZ",
+"name": "Viktoria Plzen",
+"group": "club",
+"src": "/avatars/clubs/UEL_PLZ.png"
+},
+{
+"code": "UECL_MON",
+"name": "AS Monaco",
+"group": "club",
+"src": "/avatars/clubs/UECL_MON.png"
+},
+{
+"code": "UECL_BOR",
+"name": "Borac Banja Luka",
+"group": "club",
+"src": "/avatars/clubs/UECL_BOR.png"
+},
+{
 "code": "PIR",
 "name": "Pirate flag",
 "group": "special",

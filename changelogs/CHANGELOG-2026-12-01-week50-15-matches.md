@@ -101,3 +101,10 @@ A bold cartoon sticker of two crossed silver swords with golden hilts, a shining
 ```
 A bold cartoon sticker of a powerful armoured fist raised high, gripping a short sword, sparks flying from the steel, three-dimensional with simple bold shading and one shiny highlight. Drawn as a modern sports team logo, like NBA or NHL team logos: simplified bold shapes, clean thick outlines, bright punchy colours. On a shield seen straight from the front, upright and symmetrical, not tilted: a shield split vertically into red and blue halves, with a thick white line between them and a thick navy border. Shown as a die-cut sticker with an even white edge that follows the shield, centred on a plain light grey background, square image. No text, no letters, no numbers.
 ```
+
+## 3 Dec: 11 crests wired (dev)
+- Owner saved the 11 crests in betty-release-2.1/.../avatars/clubs (old worktree). Originals copied to C:/Users/mihel/betty-crests/v8, cut with cut.py into betty-predictor/frontend/public/avatars/clubs (512px RGBA, clean edges, checked on a dark contact sheet).
+- Cards: shields.ts EXTRA_SHIELDS by exact ESPN names. Avatar picker: 11 new "club" entries in avatars.json (worker validates the same list, so the worker deploy is needed too). CREST_VERSION 2026-12-03a.
+- Dev worker + frontend deployed. All 15 week 50 cards rendered on dev at 3x with mocked week data: every card has both crests; 15 dots fit at 360px width.
+- Note: Omonia (3-leaf) and Celtic (4-leaf) are both clovers on the same card, as expected.
+- Next: owner "deploy" (worker: limit 15 + avatar list; frontend: crests + dots), then `publish 2026_50 --dry`, Mon 7 Dec close week 49 then publish week 50.

@@ -8,4 +8,16 @@ export const EXTRA_SHIELDS: Record<string, string> = {
   'Sporting CP': '/avatars/clubs/UCL_SCP.png',
   'Heart of Midlothian': '/avatars/clubs/SCO_HEA.png',
   'Celtic': '/avatars/clubs/SCO_CEL.png',
+  // week 50 (Dec 2026)
+  'Barcelona': '/avatars/clubs/UCL_BAR.png',
+  'Paris Saint-Germain': '/avatars/clubs/UCL_PSG.png',
+  'RB Leipzig': '/avatars/clubs/UCL_RBL.png',
+  'Real Madrid': '/avatars/clubs/UCL_RMA.png',
+  'FC Porto': '/avatars/clubs/UCL_POR.png',
+  'Omonia Nicosia': '/avatars/clubs/UEL_OMO.png',
+  'Jagiellonia Bialystok': '/avatars/clubs/UEL_JAG.png',
+  'AC Milan': '/avatars/clubs/UEL_MIL.png',
+  'Viktoria Plzen': '/avatars/clubs/UEL_PLZ.png',
+  'AS Monaco': '/avatars/clubs/UECL_MON.png',
+  'Borac Banja Luka': '/avatars/clubs/UECL_BOR.png',
 }
