@@ -90,7 +90,10 @@ export default {
           console.log('closeWeek:', JSON.stringify(await closeWeek(env, lastWeek.week_id)));
         } catch (e) { console.error('closeWeek failed', e); }
         try {
-          const nextWeek = weekBounds(new Date(Date.now() + 7 * 86400000)).week_id;
+          // This cron fires at Monday 00:00 UTC, so the week to publish is the one starting
+          // now (+1 hour for safety), not now + 7 days (that was week+1 and never in the
+          // sheet, so nothing was published; found 7 Dec 2026).
+          const nextWeek = weekBounds(new Date(Date.now() + 3600000)).week_id;
           console.log('publishWeek:', JSON.stringify(await publishWeekFromSheet(env, { weekId: nextWeek })));
           console.log('publishChallenges:', JSON.stringify(
             await publishChallengesFromSheet(env, { weekId: nextWeek })
