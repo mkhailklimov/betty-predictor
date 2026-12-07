@@ -87,7 +87,7 @@ export default {
         try {
           // The week that just ended: go back 1 day to land in last week.
           const lastWeek = weekBounds(new Date(Date.now() - 86400000));
-          console.log('closeWeek:', JSON.stringify(await closeWeek(env, lastWeek.week_id)));
+          console.log('autoCloseWeek:', JSON.stringify(await autoCloseWeek(env, lastWeek.week_id)));
         } catch (e) { console.error('closeWeek failed', e); }
         try {
           // This cron fires at Monday 00:00 UTC, so the week to publish is the one starting
@@ -108,6 +108,12 @@ export default {
       ctx.waitUntil((async () => {
         try { console.log('ingest:', JSON.stringify(await ingestFixtures(env))); }
         catch (e) { console.error('ingestFixtures failed', e); }
+        // Last week still open (a score was not final at Monday 00:00)? Try again.
+        try {
+          const prev = weekBounds(new Date(Date.now() - 7 * 86400000)).week_id;
+          const w = await env.DB.prepare('SELECT status FROM weeks WHERE week_id = ?').bind(prev).first();
+          if (w && w.status !== 'closed') console.log('autoCloseWeek retry:', JSON.stringify(await autoCloseWeek(env, prev)));
+        } catch (e) { console.error('autoCloseWeek retry failed', e); }
         try { console.log('candidates:', JSON.stringify(await refreshCandidatesTab(env))); }
         catch (e) { console.error('refreshCandidates failed', e); }
         // Also pull FIFA results for any WC matches still in the DB.
@@ -1278,32 +1284,7 @@ export default {
         const answers = body.answers;
         if (!answers || typeof answers !== 'object') return json({ detail: 'answers object required' }, 400);
 
-        let resolved = 0, scored = 0;
-        for (const [challengeId, correctAnswer] of Object.entries(answers)) {
-          const ch = await env.DB.prepare('SELECT * FROM challenges WHERE id = ?').bind(challengeId).first();
-          if (!ch) continue;
-
-          // Set the correct answer on the challenge.
-          await env.DB.prepare(
-            "UPDATE challenges SET correct_answer = ?, resolved_at = datetime('now') WHERE id = ?"
-          ).bind(correctAnswer, challengeId).run();
-          resolved++;
-
-          // Score all predictions for this challenge.
-          const { results: preds } = await env.DB.prepare(
-            'SELECT * FROM challenge_predictions WHERE challenge_id = ?'
-          ).bind(challengeId).all();
-
-          for (const p of preds) {
-            // Classical rule on exact-score cards: the exact score earns the card's
-            // points (3), the right result (home win / draw / away win) earns 1.
-            const earned = pointsFor(ch, p.answer, correctAnswer);
-            await env.DB.prepare(
-              'UPDATE challenge_predictions SET points_earned = ? WHERE id = ?'
-            ).bind(earned, p.id).run();
-            if (earned > 0) scored++;
-          }
-        }
+        const { resolved, scored } = await resolveAnswers(env, answers);
 
         // Results in → count the Stars right away: once every card of the week
         // has its answer and the last match is over, close the week now.
@@ -2711,6 +2692,47 @@ async function getWeek(env, which) {
 // as closed. Who may win is decided in rebuildMarts (isPrizeEligible): a
 // nickname guest can win, and is paid after claiming via Telegram (merge).
 // Tie rule: equal points → earlier last-bet timestamp wins.
+// Set the correct answers and score every pick: the exact score earns the card's
+// points (3), the right result (home win / draw / away win) earns 1.
+async function resolveAnswers(env, answers) {
+  let resolved = 0, scored = 0;
+  for (const [challengeId, correctAnswer] of Object.entries(answers)) {
+    const ch = await env.DB.prepare('SELECT * FROM challenges WHERE id = ?').bind(challengeId).first();
+    if (!ch) continue;
+    await env.DB.prepare(
+      "UPDATE challenges SET correct_answer = ?, resolved_at = datetime('now') WHERE id = ?"
+    ).bind(correctAnswer, challengeId).run();
+    resolved++;
+    const { results: preds } = await env.DB.prepare(
+      'SELECT * FROM challenge_predictions WHERE challenge_id = ?'
+    ).bind(challengeId).all();
+    for (const p of preds) {
+      const earned = pointsFor(ch, p.answer, correctAnswer);
+      await env.DB.prepare('UPDATE challenge_predictions SET points_earned = ? WHERE id = ?').bind(earned, p.id).run();
+      if (earned > 0) scored++;
+    }
+  }
+  return { resolved, scored };
+}
+
+// Close a finished week by itself (7 Dec 2026): take ESPN's FINAL 90-minute score for
+// every open card (the same score the full-time box shows), score the picks, then
+// closeWeek awards the Stars. A card with no final score (postponed, ESPN late) stays
+// open and closeWeek waits, so prizes are never awarded on missing results.
+async function autoCloseWeek(env, weekId) {
+  try { await refreshLiveResults(env); } catch (e) { console.error('live results failed', e); }
+  const { results: due } = await env.DB.prepare(
+    `SELECT c.id, l.score FROM challenges c JOIN challenge_live l ON l.challenge_id = c.id
+     WHERE c.week_id = ? AND c.correct_answer IS NULL AND c.type = 'exact_score'
+       AND l.final = 1 AND l.score IS NOT NULL`
+  ).bind(weekId).all();
+  const answers = {};
+  for (const r of due) if (/^\d+:\d+$/.test(String(r.score))) answers[r.id] = r.score;
+  const res = await resolveAnswers(env, answers);
+  const close = await closeWeek(env, weekId);
+  return { week_id: weekId, ...res, close };
+}
+
 async function closeWeek(env, weekId) {
   const week = await env.DB.prepare('SELECT * FROM weeks WHERE week_id = ?').bind(weekId).first();
   if (!week) return { ok: false, reason: 'week not found' };

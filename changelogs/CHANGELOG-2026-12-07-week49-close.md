@@ -13,5 +13,10 @@ No week 49 results, week 50 not started (app showed week 2026_50 with 0 cards).
 - Week 50 published by hand: 15 cards live. Marts rebuilt.
 - Fix: Monday cron now publishes the week starting now (weekBounds(now + 1h)). Tested: Mon 14 Dec -> 2026_51 (old code: 2026_52). On main + dev worker; LIVE needs owner "deploy".
 
-## Still manual
-Closing a week (resolve) is still by hand. Option offered: Monday cron resolves cards from the ESPN final scores already stored (challenge_live, final=1) before closing.
+## Automatic week close (owner: "deploy and make the Monday job close the week too")
+- New `autoCloseWeek(env, week)`: refreshes ESPN live results, takes the FINAL 90-minute score (challenge_live.final = 1, same score as the full-time box) for every open card of the week, scores the picks (shared `resolveAnswers`, same code as the admin resolve), then `closeWeek` awards 100 / 50 Stars.
+- Monday 00:00 job: autoCloseWeek(last week) -> publish the week starting now.
+- Daily 03:00 job: if last week is still not closed (a score was not final at midnight), try again.
+- Safety: a card without a final ESPN score stays open and closeWeek refuses, so no prizes on missing results. Prizes are still paid by the owner, then `paid`.
+- Tested read-only on week 49: the auto query gives the same 10 scores entered by hand (10/10).
+- First real run: Mon 14 Dec 00:00 UTC (close week 50, publish week 51 - week 51 must be in the sheet by Sunday).
