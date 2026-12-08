@@ -20,3 +20,7 @@ No week 49 results, week 50 not started (app showed week 2026_50 with 0 cards).
 - Safety: a card without a final ESPN score stays open and closeWeek refuses, so no prizes on missing results. Prizes are still paid by the owner, then `paid`.
 - Tested read-only on week 49: the auto query gives the same 10 scores entered by hand (10/10).
 - First real run: Mon 14 Dec 00:00 UTC (close week 50, publish week 51 - week 51 must be in the sheet by Sunday).
+
+## 8 Dec: week 49 PAID
+- Owner paid newzart09 (1st) and sohrab_fb (2nd). Marked `paid 2026_49 1` and `paid 2026_49 2` (changed 1 each).
+- Messages: newzart09 invited to the channel; sohrab_fb invited to buy a team avatar for 50 Stars.
