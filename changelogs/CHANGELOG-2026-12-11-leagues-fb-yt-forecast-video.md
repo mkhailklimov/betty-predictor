@@ -43,3 +43,7 @@ python scripts/reels/make_week_video.py scripts/reels/weeks/2026_53.data.json --
 - Dev app deployed from a clean worktree. Checked at 3x with mocked leagues (the rows are not in the DB yet): list shows all three crests; Betty YouTube page shows the crest and "Season starts Mon 28 Dec".
 - Note: in Old English Text the capital Y is ornate ("YouTube" can read oddly at small size). Owner to judge.
 - LIVE: deploy the app together with migration 0013 (crests are unused until the rows exist).
+
+## Owner decision, 11 Dec
+- Crests approved as they are ("YouTube" lettering stays).
+- Add the leagues in the week of 28 Dec: on Mon 28 Dec, in this order: (1) `bash scripts/betty-admin.sh migrate cf-worker/migrations/0013_leagues_facebook_youtube.sql`, (2) deploy the app from a clean worktree of main (league crests f3fef9b; keep the owner's uncommitted work out), (3) check the live Leagues tab shows both crests, (4) put the join links in the week 53 video descriptions.
