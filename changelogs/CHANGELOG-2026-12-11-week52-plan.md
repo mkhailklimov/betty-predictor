@@ -21,3 +21,9 @@ Note: no match before Sat 26 Dec, so the week opens quietly; the Christmas bot r
 
 ## League crests (owner's designs, same day)
 Betty Facebook: blue-and-white, knight's head in a visored battle helmet at the top, a book at the bottom. Betty YouTube: red, white and black castle with a tall elongated stone chimney. Master League crest as the reference (heraldic shield, empty banner lettered afterwards). Prompts replaced in design/prompts/league-crests.md (the eagle / phoenix drafts are gone).
+
+## Owner, 11 Dec: Christmas message + bigger prizes for Boxing Day week
+- Send the week 52 message close to Christmas (bot broadcast; 24 or 25 Dec, before the Sat 26 Dec 12:30 first kickoff). Plain text, no emoji (owner's standing rule).
+- Upscale the prizes for week 52 (usual 100 / 50 Stars). Amounts NOT decided yet: ask the owner. Note: owner's transfer minimum is 100 Stars (wk48), Stars only to Telegram accounts.
+- If the bigger prizes should show in the app (Rules / Champions), that is a text change + deploy: check with the owner.
+- To do before sending: owner sets amounts -> draft message for approval -> broadcast via `betty-admin.sh broadcast ids.txt msg.txt "Open Betty"`.
