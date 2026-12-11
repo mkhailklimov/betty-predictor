@@ -39,3 +39,8 @@ A bold cartoon sticker of a powerful curling ocean wave in deep blue and white f
 - shields.ts (exact ESPN names Panathinaikos / Pafos), avatars.json (2 club avatars; worker validates the same list), CREST_VERSION 2026-12-11a. Commit ac60ace.
 - Dev worker + dev app deployed from a clean worktree of ac60ace (the owner's uncommitted startapp=avatar work stays out). Checked on dev at 3x with mocked week 51 data: Panathinaikos v Brighton and Pafos v Hearts both show two crests.
 - LIVE waits for owner "deploy" (worker: avatar list; frontend: crests). Must be live before Mon 14 Dec 00:00.
+
+## 11 Dec: LIVE
+- Owner "deploy". Worker (avatar list) + frontend (2 crests, CREST_VERSION 2026-12-11a) deployed LIVE from a clean worktree of main 5ecec90 (owner's uncommitted startapp=avatar work not included). Only change since the last live deploy (10c747a): the two crests.
+- Checked: live bundle index-C--WtXiH.js (same build as dev) has both crests + new crest version; both PNGs served as image/png; API answers (401 without login, as expected).
+- Next: Mon 14 Dec, check the first automatic close (week 50) + publish (week 51).
