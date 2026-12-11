@@ -33,3 +33,9 @@ A bold cartoon sticker of a gleaming bronze ancient Greek warrior helmet with a 
 ```
 A bold cartoon sticker of a powerful curling ocean wave in deep blue and white foam, a shining golden star rising above its crest, small sparkles of spray, three-dimensional with simple bold shading and one shiny highlight. Drawn as a modern sports team logo, like NBA or NHL team logos: simplified bold shapes, clean thick outlines, bright punchy colours. On a shield seen straight from the front, upright and symmetrical, not tilted: a white shield with a thick royal blue border and a thin gold line inside it. Shown as a die-cut sticker with an even white edge that follows the shield, centred on a plain light grey background, square image. No text, no letters, no numbers.
 ```
+
+## 11 Dec: crests wired, DEV
+- Owner saved both crests in the old betty-release-2.1 Cards folder; originals copied to C:/Users/mihel/betty-crests/v9, cut with cut.py into frontend/public/avatars/clubs (512px RGBA, clean edge on dark sheet).
+- shields.ts (exact ESPN names Panathinaikos / Pafos), avatars.json (2 club avatars; worker validates the same list), CREST_VERSION 2026-12-11a. Commit ac60ace.
+- Dev worker + dev app deployed from a clean worktree of ac60ace (the owner's uncommitted startapp=avatar work stays out). Checked on dev at 3x with mocked week 51 data: Panathinaikos v Brighton and Pafos v Hearts both show two crests.
+- LIVE waits for owner "deploy" (worker: avatar list; frontend: crests). Must be live before Mon 14 Dec 00:00.
