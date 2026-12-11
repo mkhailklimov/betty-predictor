@@ -1494,6 +1494,18 @@
 "src": "/avatars/clubs/UECL_BOR.png"
 },
 {
+"code": "UECL_PAO",
+"name": "Panathinaikos",
+"group": "club",
+"src": "/avatars/clubs/UECL_PAO.png"
+},
+{
+"code": "UECL_PAF",
+"name": "Pafos",
+"group": "club",
+"src": "/avatars/clubs/UECL_PAF.png"
+},
+{
 "code": "PIR",
 "name": "Pirate flag",
 "group": "special",

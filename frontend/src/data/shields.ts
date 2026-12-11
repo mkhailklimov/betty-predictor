@@ -20,4 +20,7 @@ export const EXTRA_SHIELDS: Record<string, string> = {
   'Viktoria Plzen': '/avatars/clubs/UEL_PLZ.png',
   'AS Monaco': '/avatars/clubs/UECL_MON.png',
   'Borac Banja Luka': '/avatars/clubs/UECL_BOR.png',
+  // week 51 (Dec 2026)
+  'Panathinaikos': '/avatars/clubs/UECL_PAO.png',
+  'Pafos': '/avatars/clubs/UECL_PAF.png',
 }
