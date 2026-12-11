@@ -8,7 +8,7 @@ import '../styles/LeaguePage.css'
 
 const BOT_APP_URL = 'https://t.me/bettyscores_bot/app'
 const TOP_N = 20
-const CREST_VERSION = '2026-11-26b'
+const CREST_VERSION = '2026-12-11a'
 
 // Week ids are ISO weeks ("2026_49"): Monday of that week, e.g. "Mon 30 Nov".
 export function weekStartLabel(weekId: string): string {
