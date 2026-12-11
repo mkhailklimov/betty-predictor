@@ -1,0 +1,23 @@
+# Week 52 (21-27 Dec 2026): Boxing Day, 10 Premier League matches
+
+Owner, 11 Dec: "lets play boxing day". Sheet Release2.1 rows 97-106 (Week_start 2026-12-21), note "club shields, Boxing Day". `publish 2026_52 --dry` ok, no warnings. The Monday 21 Dec 00:00 job publishes it (and closes week 51). All 20 clubs already have crests: nothing to wire.
+
+| # | Kickoff UTC | Match | ESPN id |
+|---|---|---|---|
+| 1 | Sat 26 Dec 12:30 | Aston Villa v Leeds | 401878737 |
+| 2 | Sat 26 Dec 15:00 | Everton v Sunderland | 401879197 |
+| 3 | Sat 26 Dec 15:00 | Fulham v Brighton | 401878734 |
+| 4 | Sat 26 Dec 15:00 | Ipswich v Brentford | 401879196 |
+| 5 | Sat 26 Dec 15:00 | Tottenham v Bournemouth | 401878731 |
+| 6 | Sat 26 Dec 17:30 | Hull v Liverpool | 401878733 |
+| 7 | Sat 26 Dec 20:00 | Newcastle v Man City | 401878732 |
+| 8 | Sun 27 Dec 14:00 | Coventry v Chelsea | 401878736 |
+| 9 | Sun 27 Dec 16:30 | Man Utd v Forest | 401879195 |
+| 10 | Sun 27 Dec 19:00 | Crystal Palace v Arsenal | 401878735 |
+
+Not chosen: Chelsea v Aston Villa (Mon 21 Dec, offered as an early-week swap for Ipswich v Brentford), Championship, Scottish Premiership.
+
+Note: no match before Sat 26 Dec, so the week opens quietly; the Christmas bot reminder could go out Thu 24 / Fri 25 Dec.
+
+## League crests (owner's designs, same day)
+Betty Facebook: blue-and-white, knight's head in a visored battle helmet at the top, a book at the bottom. Betty YouTube: red, white and black castle with a tall elongated stone chimney. Master League crest as the reference (heraldic shield, empty banner lettered afterwards). Prompts replaced in design/prompts/league-crests.md (the eagle / phoenix drafts are gone).

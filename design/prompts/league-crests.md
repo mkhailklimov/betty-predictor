@@ -1,19 +1,23 @@
-# League crest prompts - Betty Facebook and Betty YouTube (11 Dec 2026)
+# League crest prompts - Betty Facebook and Betty YouTube (owner's designs, 11 Dec 2026)
 
-Our own emblems in the straight sticker style of the club crests (design/prompts/club-crests.md).
-They use only the platforms' colours, never their logos: no "f", no play button, no thumbs-up.
-Save each as `C:/Users/mihel/betty-predictor/frontend/public/leagues/<id>.png`; the Leagues tab shows
-`/leagues/<id>.png` and hides a missing crest. After saving: bump CREST_VERSION in
-frontend/src/pages/LeaguePage.tsx, dev check at 3x, then owner "deploy".
+Same English heraldic style as the Master League crest (design/prompts/master-league-crest.md,
+frontend/public/leagues/master.png): shield seen straight on, a banner across the top, one bold
+flat charge, thick border with a thin inner line. The banner is left EMPTY on purpose; the league
+name is lettered in afterwards in Old English Text, as for the Master League (picture models misspell words).
+Platform colours only, no platform logos.
 
-#### Betty Facebook - `facebook.png`
+Save as `C:/Users/mihel/betty-predictor/frontend/public/teams/Cards/LEAGUE_FACEBOOK.png` and
+`LEAGUE_YOUTUBE.png`. Then: letter the banner, cut to `frontend/public/leagues/facebook.png` /
+`youtube.png`, bump CREST_VERSION in frontend/src/pages/LeaguePage.tsx, dev 3x check, owner "deploy".
 
-```
-A bold cartoon sticker of a proud white eagle with wings spread wide, head turned to the side, sharp golden beak and a fierce eye, a football held in its talons, three-dimensional with simple bold shading and one shiny highlight. Drawn as a modern sports team logo, like NBA or NHL team logos: simplified bold shapes, clean thick outlines, bright punchy colours. On a shield seen straight from the front, upright and symmetrical, not tilted: a bright royal blue shield with a thick white border and a thin gold line inside it. Shown as a die-cut sticker with an even white edge that follows the shield, centred on a plain light grey background, square image. No text, no letters, no numbers.
-```
-
-#### Betty YouTube - `youtube.png`
+#### Betty Facebook - `LEAGUE_FACEBOOK.png`
 
 ```
-A bold cartoon sticker of a fiery red phoenix rising with wings raised high, flames curling from its tail feathers, a football glowing between its wings, three-dimensional with simple bold shading and one shiny highlight. Drawn as a modern sports team logo, like NBA or NHL team logos: simplified bold shapes, clean thick outlines, bright punchy colours. On a shield seen straight from the front, upright and symmetrical, not tilted: a deep red shield with a thick white border and a thin gold line inside it. Shown as a die-cut sticker with an even white edge that follows the shield, centred on a plain light grey background, square image. No text, no letters, no numbers.
+A classic English heraldic shield, seen straight from the front, upright and symmetrical, square image. Across the top, a plain deep navy-blue banner with a small white fleur-de-lis at each end, the middle of the banner left completely empty for text to be added later. Below it, a royal blue field. In the upper part of the field, a knight's head in a closed battle helmet with a visor, seen from the side facing right, a short plume on top, drawn solid white with thin navy-blue outlines like a medieval coat of arms. In the lower part of the field, an open book seen from the front, its pages spread, drawn solid white with thin navy-blue outlines. The shield has a thick navy-blue border with a thin white line inside it. Flat bold heraldic emblem, clean shapes, royal blue, navy blue and white only, like a traditional English county or club badge, centred on a plain white background. No text, no letters, no numbers anywhere.
+```
+
+#### Betty YouTube - `LEAGUE_YOUTUBE.png`
+
+```
+A classic English heraldic shield, seen straight from the front, upright and symmetrical, square image. Across the top, a plain black banner with a small white fleur-de-lis at each end, the middle of the banner left completely empty for text to be added later. Below it, a bright red field. In the centre, a stone castle seen straight from the front: battlemented walls with an arched black gate, and rising from it one tall, narrow, elongated stone chimney tower reaching high into the field, drawn solid white with thin black outlines and black stone lines like a medieval coat of arms. The shield has a thick black border with a thin white line inside it. Flat bold heraldic emblem, clean shapes, red, black and white only, like a traditional English county or club badge, centred on a plain white background. No text, no letters, no numbers anywhere.
 ```
