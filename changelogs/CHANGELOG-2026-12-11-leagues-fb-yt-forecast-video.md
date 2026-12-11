@@ -36,3 +36,10 @@ python scripts/reels/week_data.py scripts/reels/weeks/2026_53.json
 python scripts/reels/make_week_video.py scripts/reels/weeks/2026_53.data.json --stills <dir>
 python scripts/reels/make_week_video.py scripts/reels/weeks/2026_53.data.json --music <track.mp3>
 ```
+
+## 11 Dec evening: league crests done, DEV
+- Owner's designs (Master League as reference): Betty Facebook = knight's visored helmet over an open book, navy/royal blue + white; Betty YouTube = white castle with a tall chimney tower on red, black banner.
+- Originals kept in design/league/betty-{facebook,youtube}-original.png. Banner lettered in Old English Text (C:/Windows/Fonts/OLDENGL.TTF), white, centred between the fleurs; white background flood-cut; full size in design/league/*-crest.png, 512px in frontend/public/leagues/{facebook,youtube}.png. Leagues tab CREST_VERSION 2026-12-11a. Commit f3fef9b.
+- Dev app deployed from a clean worktree. Checked at 3x with mocked leagues (the rows are not in the DB yet): list shows all three crests; Betty YouTube page shows the crest and "Season starts Mon 28 Dec".
+- Note: in Old English Text the capital Y is ornate ("YouTube" can read oddly at small size). Owner to judge.
+- LIVE: deploy the app together with migration 0013 (crests are unused until the rows exist).
