@@ -16,4 +16,4 @@ Note: owner's transfer minimum is 100 Stars (wk48: 2nd place got 100 instead of 
 
 ## PAID 14 Dec
 - Owner sent 100 Stars to each winner (2nd place topped up from 50 to 100: transfer minimum). Paid total wk50 = 200. Marked paid: `paid 2026_50 1`, `paid 2026_50 2` (DB still shows 50 for rank 2, as for wk48).
-- Personal congratulation drafted for the owner to send, inviting both to @bettyscores_channel for news first.
+- Personal congratulations SENT by the owner (14 Dec), inviting both to @bettyscores_channel for news first.
