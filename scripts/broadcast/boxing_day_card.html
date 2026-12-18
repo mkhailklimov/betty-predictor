@@ -24,8 +24,34 @@
   .p .u { font-size:24px; }
   .foot { margin-top:22px; text-align:center; font-size:34px; }
   .foot b { color:var(--lime); }
+  .gift { position:absolute; right:58px; top:34px; width:300px; height:300px; }
 </style></head>
-<body><div class="grid"></div><div class="wrap">
+<body><div class="grid"></div><svg class="gift" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+  <defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ECF39E" stop-opacity=".32"/><stop offset="1" stop-color="#ECF39E" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="160" cy="150" r="145" fill="url(#g)"/>
+  <!-- football rising out of the box -->
+  <g transform="translate(178 128)">
+    <circle r="54" fill="#FAF9F6" stroke="#0d0d0d" stroke-width="5"/>
+    <polygon points="0,-21 20,-6 12,17 -12,17 -20,-6" fill="#0d0d0d"/>
+    <path d="M0,-21 L0,-52 M20,-6 L50,-17 M12,17 L30,44 M-12,17 L-30,44 M-20,-6 L-50,-17" stroke="#0d0d0d" stroke-width="5" fill="none"/>
+  </g>
+  <!-- motion lines -->
+  <path d="M120 70 L104 52 M178 50 L178 28 M236 70 L252 52" stroke="#ECF39E" stroke-width="7" stroke-linecap="round"/>
+  <!-- box -->
+  <rect x="96" y="176" width="164" height="108" rx="6" fill="#90A955" stroke="#0d0d0d" stroke-width="6"/>
+  <rect x="162" y="176" width="32" height="108" fill="#ECF39E" stroke="#0d0d0d" stroke-width="6"/>
+  <!-- lid flipped open to the left -->
+  <g transform="translate(18 118) rotate(-32)">
+    <rect x="0" y="0" width="150" height="36" rx="6" fill="#90A955" stroke="#0d0d0d" stroke-width="6"/>
+    <rect x="59" y="0" width="32" height="36" fill="#ECF39E" stroke="#0d0d0d" stroke-width="6"/>
+    <path d="M75 0 C48 -34 22 -22 34 -6 C40 2 60 2 75 0 Z" fill="#ECF39E" stroke="#0d0d0d" stroke-width="6"/>
+    <path d="M75 0 C102 -34 128 -22 116 -6 C110 2 90 2 75 0 Z" fill="#ECF39E" stroke="#0d0d0d" stroke-width="6"/>
+  </g>
+  <!-- sparkles -->
+  <path d="M40 200 l6 15 15 6 -15 6 -6 15 -6 -15 -15 -6 15 -6z" fill="#ECF39E"/>
+  <path d="M270 120 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4z" fill="#ECF39E"/>
+</svg>
+<div class="wrap">
   <span class="tag">Betty Scores</span>
   <h1>BOXING DAY<br>WEEK</h1>
   <div class="sub">Premier League | 26-27 December</div>
