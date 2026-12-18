@@ -47,3 +47,8 @@ Boxing Day prizes, this week only:
 
 Predict the exact scores, it is free. Good luck!
 ```
+
+## 18 Dec: picture + test message
+- Picture built from Betty's own crests (no AI image, no Christmas imagery): scripts/broadcast/boxing_day_card.html -> frontend/public/broadcast/boxing-day-2026.png (1080x1350: 10 matches with crests + UK kickoff, prizes 250/100/100, @bettyscores_bot). Commit 2781959, on dev (https://dev.betty-scores-app.pages.dev/broadcast/boxing-day-2026.png).
+- Test sent to MikeKlimov only (tg 1056798742, message 223): Boxing Day text + picture + "Open Betty" button. Waiting for the owner's check.
+- Mass send (after approval): 121 Telegram players (96 have predicted); drop known blocked ids; plus a post in @bettyscores_channel. Thu 24 Dec.
