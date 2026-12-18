@@ -58,3 +58,4 @@ Predict the exact scores, it is free. Good luck!
   URL: https://dev.betty-scores-app.pages.dev/broadcast/boxing-day-2026.png?v=2
 - The text uses the owner's emoji style, with 🎁 at the start instead of 🎄 (no Christmas symbol, because of the Iran audience), plus 🥇🥈🥉 ⭐ ⚽.
 - Test sent only to @MikeKlimov (message_id 224). Mass send waits for the owner's approval (planned Thu 24 Dec, 121 TG players minus blocked ids, plus @bettyscores_channel).
+- 18 Dec: the owner APPROVED the picture and text ("looks good"). The mass send is still planned for Thu 24 Dec, on the owner's word.
