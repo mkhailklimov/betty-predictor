@@ -27,3 +27,23 @@ Betty Facebook: blue-and-white, knight's head in a visored battle helmet at the 
 - Upscale the prizes for week 52 (usual 100 / 50 Stars). Amounts NOT decided yet: ask the owner. Note: owner's transfer minimum is 100 Stars (wk48), Stars only to Telegram accounts.
 - If the bigger prizes should show in the app (Rules / Champions), that is a text change + deploy: check with the owner.
 - To do before sending: owner sets amounts -> draft message for approval -> broadcast via `betty-admin.sh broadcast ids.txt msg.txt "Open Betty"`.
+
+## Owner, 18 Dec: prizes 250 / 100 / 100 (top three)
+- Re-checked 18 Dec: `publish 2026_52 --dry` ok, no warnings; all 10 kickoff times unchanged on ESPN.
+- The Monday close awards the standard prizes only (worker.js `prizes = [{rank 1, 100}, {rank 2, 50}]`). No code change for one week: on Mon 28 Dec, after the automatic close of week 52, set the week 52 rows by hand (owner's go, one SQL on betty-db): rank 1 -> 250, rank 2 -> 100, add rank 3 -> 100 (same user rules: Telegram accounts only, isPrizeEligible). Then Champions shows the right Stars; mark paid with `paid 2026_52 1|2|3`.
+- Ties: check gold_champions ranks for 2026_52 before writing (shared ranks).
+- Christmas message draft (below), plain text, no emoji; send Thu 24 Dec as a bot broadcast with the "Open Betty" button, after owner approval.
+
+Draft:
+```
+Merry Christmas from Betty Scores!
+
+Boxing Day week is here: the full Premier League round, 10 matches on 26 and 27 December. First kick-off Saturday 12:30 UK, Aston Villa v Leeds.
+
+Christmas prizes this week only:
+1st place: 250 Stars
+2nd place: 100 Stars
+3rd place: 100 Stars
+
+Predict the exact scores, it is free. Good luck!
+```
