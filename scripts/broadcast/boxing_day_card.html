@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Boxing Day week card</title>
+<style>
+  :root { --bg:#0d0d0d; --lime:#ECF39E; --olive:#90A955; --text:#FAF9F6; --mute:#8a8f86; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { width:1080px; height:1350px; overflow:hidden; font-family:'Bahnschrift','Segoe UI',sans-serif; font-stretch:85%; color:var(--text);
+    background: radial-gradient(ellipse at 50% 115%, rgba(144,169,85,.28), transparent 60%), linear-gradient(180deg,#141814 0%,#0b0c0b 100%); }
+  .grid { position:absolute; inset:0; opacity:.45; background-image:linear-gradient(rgba(236,243,158,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(236,243,158,.16) 1px,transparent 1px);
+    background-size:90px 90px; mask-image:radial-gradient(ellipse at center,black 15%,transparent 72%); }
+  .wrap { position:relative; padding:52px 70px 0; }
+  .tag { display:inline-block; background:var(--lime); color:#111; font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-size:26px; padding:8px 16px 5px; }
+  h1 { font-size:112px; line-height:.9; font-weight:700; margin-top:20px; letter-spacing:-.01em; }
+  .sub { font-size:36px; color:var(--lime); text-transform:uppercase; letter-spacing:.12em; font-weight:600; margin-top:18px; }
+  .list { margin-top:26px; display:grid; grid-template-columns:1fr; gap:6px; }
+  .row { display:grid; grid-template-columns:150px 56px 1fr 40px 1fr 56px; align-items:center; height:56px; background:rgba(255,255,255,.04); padding:0 14px; font-size:30px; }
+  .row img { width:50px; height:50px; object-fit:contain; }
+  .row .t { color:var(--mute); font-size:24px; }
+  .row .h { text-align:right; padding-right:14px; } .row .a { padding-left:14px; } .row .v { text-align:center; color:var(--mute); font-size:24px; }
+  .prizes { margin-top:26px; display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:18px; }
+  .p { border:3px solid var(--lime); text-align:center; padding:16px 0 12px; }
+  .p.first { background:var(--lime); color:#111; }
+  .p .k { font-size:24px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; }
+  .p .s { font-size:76px; font-weight:700; line-height:1; margin-top:6px; }
+  .p .u { font-size:24px; }
+  .foot { margin-top:22px; text-align:center; font-size:34px; }
+  .foot b { color:var(--lime); }
+</style></head>
+<body><div class="grid"></div><div class="wrap">
+  <span class="tag">Betty Scores</span>
+  <h1>BOXING DAY<br>WEEK</h1>
+  <div class="sub">Premier League | 26-27 December</div>
+  <div class="list" id="list"></div>
+  <div class="prizes">
+    <div class="p first"><div class="k">1st place</div><div class="s">250</div><div class="u">Stars</div></div>
+    <div class="p"><div class="k">2nd place</div><div class="s">100</div><div class="u">Stars</div></div>
+    <div class="p"><div class="k">3rd place</div><div class="s">100</div><div class="u">Stars</div></div>
+  </div>
+  <div class="foot">Predict the exact scores, free: <b>@bettyscores_bot</b></div>
+</div>
+<script>
+const C = '/frontend/public/avatars/clubs/'
+const M = [['Sat 12:30','AVL','Aston Villa','LEE','Leeds'],['Sat 15:00','EVE','Everton','SUN','Sunderland'],['Sat 15:00','FUL','Fulham','BHA','Brighton'],
+ ['Sat 15:00','IPS','Ipswich','BRE','Brentford'],['Sat 15:00','TOT','Tottenham','BOU','Bournemouth'],['Sat 17:30','HUL','Hull','LIV','Liverpool'],
+ ['Sat 20:00','NEW','Newcastle','MNC','Man City'],['Sun 14:00','COV','Coventry','CHE','Chelsea'],['Sun 16:30','MAN','Man Utd','NFO','Forest'],['Sun 19:00','CRY','Palace','ARS','Arsenal']]
+document.getElementById('list').innerHTML = M.map(([t,hc,h,ac,a]) =>
+  `<div class="row"><span class="t">${t} UK</span><img src="${C}EPL_${hc}.png"><span class="h">${h}</span><span class="v">v</span><span class="a">${a}</span><img src="${C}EPL_${ac}.png"></div>`).join('')
+</script></body></html>
