@@ -59,3 +59,11 @@ Predict the exact scores, it is free. Good luck!
 - The text uses the owner's emoji style, with 🎁 at the start instead of 🎄 (no Christmas symbol, because of the Iran audience), plus 🥇🥈🥉 ⭐ ⚽.
 - Test sent only to @MikeKlimov (message_id 224). Mass send waits for the owner's approval (planned Thu 24 Dec, 121 TG players minus blocked ids, plus @bettyscores_channel).
 - 18 Dec: the owner APPROVED the picture and text ("looks good"). The mass send is still planned for Thu 24 Dec, on the owner's word.
+
+## 21 Dec: owner's Betty art on the card, test #3 sent
+- The owner generated Betty (the schnauzer) popping out of a gift box with a football. Original: design/broadcast/betty-gift-original.png; cut-out: frontend/public/broadcast/betty-gift.png. It replaces the drawn SVG box in the top-right corner (commit b7b3a51, on dev).
+- Card URL: https://dev.betty-scores-app.pages.dev/broadcast/boxing-day-2026.png?v=3
+- Test #3 sent only to @MikeKlimov (message_id 228), with the approved text. Mass send Thu 24 Dec on the owner's go.
+
+## 21 Dec: week 51 closed automatically
+37 players, 10/10 results. Winners: 1. Meoyi777 (tg 5927189418), 15 pts, 100 Stars owed. 2. Samii8889 (tg 6756747600), 10 pts, 50 in the DB (100 with the transfer minimum), owed. 3. WR020 (tg 8521971817), 10 pts, exact tie with #2, broken by the earlier pick time, no prize. Week 52 published at 00:01 UTC. A results message is drafted (not sent).
