@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { paymentsApi } from '../services/api'
 import { AVATAR_LIST, getAvatar } from '../data/avatars'
 import '../styles/FlagPickerModal.css'
@@ -43,7 +44,8 @@ export const FlagPickerModal: React.FC<Props> = ({ current, onPicked, onClose, o
     }
   }
 
-  return (
+  // Rendered on <body>: inside the page it sat under the bottom menu, which hid the pay bar.
+  return createPortal(
     <div className="flag-modal__backdrop" onClick={onClose}>
       <div className="flag-modal" onClick={(e) => e.stopPropagation()}>
         <div className="flag-modal__header">
@@ -124,6 +126,7 @@ export const FlagPickerModal: React.FC<Props> = ({ current, onPicked, onClose, o
         )}
         {onBuy && buyError && <p className="flag-modal__error">{buyError}</p>}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
