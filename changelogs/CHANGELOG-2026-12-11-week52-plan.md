@@ -69,3 +69,7 @@ Predict the exact scores, it is free. Good luck!
 37 players, 10/10 results. Winners: 1. Meoyi777 (tg 5927189418), 15 pts, 100 Stars owed. 2. Samii8889 (tg 6756747600), 10 pts, 50 in the DB (100 with the transfer minimum), owed. 3. WR020 (tg 8521971817), 10 pts, exact tie with #2, broken by the earlier pick time, no prize. Week 52 published at 00:01 UTC. A results message is drafted (not sent).
 - 21 Dec: the owner decided to send ONLY the Boxing Day promo. The week 51 results message is dropped (the test went out as msg 229 and will not be sent).
 - 21 Dec: final test sent (msg 230, Betty card + text). The owner said "looks nice": the picture and text are FINAL. Mass send Thu 24 Dec on his go: broadcast to the TG players (minus blocked) + @bettyscores_channel, photo https://dev.betty-scores-app.pages.dev/broadcast/boxing-day-2026.png?v=3, text in scratchpad boxing_msg2.txt (copy also in this changelog).
+
+## 22 Dec: week 51 prizes PAID
+- The owner sent 100 Stars each to @Meoyi777 (1st) and @Samii8889 (2nd; the DB still says 50, as for wk48/50). Marked paid: `paid 2026_51 1`, `paid 2026_51 2`.
+- Congratulations drafted for the owner to send personally, suggesting a club avatar (50 Stars = half the prize).
