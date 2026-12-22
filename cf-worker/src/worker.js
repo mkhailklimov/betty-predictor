@@ -989,17 +989,31 @@ export default {
         if (user.is_premium === 1) return json({ detail: 'Already premium' }, 409);
         if (!env.BOT_TOKEN) return json({ detail: 'Payments not configured' }, 503);
 
-        const payload = `premium_${user.tg_id}_${Date.now()}`;
+        // Pick first, pay after (22 Dec): the app sends the crest the player chose. It rides in
+        // the payload, so the webhook sets it on payment and payment_log shows what was wanted.
+        const reqBody = await request.json().catch(() => ({}));
+        const wanted = reqBody && reqBody.team_code ? String(reqBody.team_code).toUpperCase() : '';
+        const pick = ALLOWED_TEAMS.has(wanted) ? AVATARS.find(a => a.code === wanted) : null;
+        const payload = `premium_${user.tg_id}_${Date.now()}${pick ? '_' + pick.code : ''}`;
+        const invoice = {
+          title: pick ? `Betty avatar: ${pick.name}`.slice(0, 32) : 'Betty avatar',
+          description: pick
+            ? `${pick.name} next to your name in Betty Scores: the Hall of Fame, leaderboards and your leagues. One-time purchase, yours for good.`
+            : 'Your nation or club crest next to your name in Betty Scores. One-time purchase, yours for good.',
+          payload,
+          currency: 'XTR',
+          prices: [{ label: 'Avatar', amount: 50 }],
+        };
+        // Telegram shows a picture in the payment window; it takes JPG/PNG only (not the SVG flags).
+        if (pick && /\.(png|jpe?g)$/i.test(pick.src)) {
+          invoice.photo_url = `https://app.bettyscores.com${pick.src}`;
+          invoice.photo_width = 512;
+          invoice.photo_height = 512;
+        }
         const tgRes = await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/createInvoiceLink`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: 'Betty Premium',
-            description: 'PRO avatar: fly your national team flag or Premier League club badge next to your name in the Hall of Fame. One-time purchase.',
-            payload,
-            currency: 'XTR',
-            prices: [{ label: 'Betty Premium', amount: 50 }],
-          }),
+          body: JSON.stringify(invoice),
         });
         const tgJson = await tgRes.json();
         if (!tgJson.ok) return json({ detail: 'Failed to create invoice', tg: tgJson.description }, 502);
@@ -1069,9 +1083,13 @@ export default {
           const tgId = String(update.message.from.id);
           const user = await env.DB.prepare('SELECT * FROM users WHERE tg_id = ?').bind(tgId).first();
           if (user) {
+            // The crest chosen before paying is the last part of the payload (pick first, pay after).
+            // premium_<tg_id>_<ms>_<code>; codes can hold '_' themselves (EPL_ARS).
+            const code = String(sp.invoice_payload || '').split('_').slice(3).join('_');
+            const picked = ALLOWED_TEAMS.has(code) ? code : null;
             await env.DB.prepare(
-              'UPDATE users SET is_premium = 1, updated_at = datetime("now") WHERE id = ?'
-            ).bind(user.id).run();
+              'UPDATE users SET is_premium = 1, fav_team = COALESCE(?, fav_team), updated_at = datetime("now") WHERE id = ?'
+            ).bind(picked, user.id).run();
             await env.DB.prepare(
               `INSERT OR IGNORE INTO premium_purchases
                  (user_id, tg_id, stars_amount, telegram_payment_charge_id, invoice_payload)

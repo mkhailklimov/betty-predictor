@@ -9,9 +9,16 @@ interface Props {
   current?: string | null
   onPicked: (code: string) => void
   onClose: () => void
+  // Pick first, pay after (22 Dec): a player without an avatar chooses a crest, sees it,
+  // then pays. The tile only marks the choice; onBuy opens the Stars payment.
+  onBuy?: (code: string) => void
+  buyBusy?: boolean
+  buyError?: string | null
 }
 
-export const FlagPickerModal: React.FC<Props> = ({ current, onPicked, onClose }) => {
+export const FlagPickerModal: React.FC<Props> = ({ current, onPicked, onClose, onBuy, buyBusy, buyError }) => {
+  const [chosen, setChosen] = useState<string | null>(null)
+  const chosenAvatar = getAvatar(chosen)
   const [picking, setPicking] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useState<Tab>(() => { const g = getAvatar(current)?.group; return g && g !== 'special' ? g : 'nation' })
@@ -23,6 +30,7 @@ export const FlagPickerModal: React.FC<Props> = ({ current, onPicked, onClose })
   )
 
   const select = async (code: string) => {
+    if (onBuy) { setChosen(code); return }
     setPicking(code)
     setError(null)
     try {
@@ -43,7 +51,9 @@ export const FlagPickerModal: React.FC<Props> = ({ current, onPicked, onClose })
           <button className="flag-modal__close" onClick={onClose} aria-label="Close">×</button>
         </div>
         <p className="flag-modal__hint">
-          Your avatar appears next to your name in the Hall of Fame.
+          {onBuy
+            ? 'Tap a crest to try it on. It appears next to your name in the Hall of Fame and your leagues.'
+            : 'Your avatar appears next to your name in the Hall of Fame.'}
         </p>
         <div className="flag-modal__tabs">
           <button
@@ -76,14 +86,14 @@ export const FlagPickerModal: React.FC<Props> = ({ current, onPicked, onClose })
         )}
         <div className="flag-modal__grid">
           {shown.map((a) => {
-            const isCurrent = a.code === current
+            const isCurrent = a.code === (onBuy ? chosen : current)
             const isLoading = picking === a.code
             return (
               <button
                 key={a.code}
                 className={`flag-tile ${isCurrent ? 'flag-tile--current' : ''}`}
                 onClick={() => select(a.code)}
-                disabled={picking !== null}
+                disabled={picking !== null || !!buyBusy}
                 title={a.name}
               >
                 <img src={a.src} alt={a.name} loading="lazy" />
@@ -94,6 +104,25 @@ export const FlagPickerModal: React.FC<Props> = ({ current, onPicked, onClose })
           {shown.length === 0 && <p className="flag-modal__empty">No match</p>}
         </div>
         {error && <p className="flag-modal__error">{error}</p>}
+        {onBuy && (
+          <div className="flag-modal__buy">
+            {chosenAvatar ? (
+              <>
+                <img className="flag-modal__buy-crest" src={chosenAvatar.src} alt={chosenAvatar.name} />
+                <div className="flag-modal__buy-text">
+                  <span className="flag-modal__buy-name">{chosenAvatar.name}</span>
+                  <span className="flag-modal__buy-note">One-time, yours for good</span>
+                </div>
+                <button className="flag-modal__buy-btn" onClick={() => onBuy(chosenAvatar.code)} disabled={!!buyBusy}>
+                  {buyBusy ? 'Opening...' : 'Get it for 50 Stars'}
+                </button>
+              </>
+            ) : (
+              <span className="flag-modal__buy-note">Choose a crest above</span>
+            )}
+          </div>
+        )}
+        {onBuy && buyError && <p className="flag-modal__error">{buyError}</p>}
       </div>
     </div>
   )

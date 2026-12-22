@@ -82,24 +82,33 @@ export const LeaderboardPage: React.FC = () => {
   // Avatars cost 50 Stars (owner, 27 Nov). Payments work only inside Telegram.
   const isPremium = !!me?.is_premium
   const inTelegram = !!WebApp.initData
-  const buyAvatar = async () => {
+  // Pick first, pay after (22 Dec): the player chooses a crest in the picker, then pays for
+  // that crest. The server sets it when the payment arrives; the app sets it too, as a fallback.
+  const buyAvatar = async (code: string) => {
     setPayStatus('loading')
     try {
-      const { data } = await paymentsApi.createStarsInvoice()
+      const { data } = await paymentsApi.createStarsInvoice(code)
       WebApp.openInvoice(data.invoice_url, async (status) => {
         paymentsApi.reportStatus(data.payload, status).catch(() => {})
         if (status === 'paid') {
-          setPayStatus('idle')
           // Telegram's payment message can reach the server a moment after this callback.
+          let meNow: User | null = null
           for (let attempt = 0; attempt < 10; attempt++) {
             try {
               const { data: meData } = await userApi.getMe()
-              setMe(meData)
+              meNow = meData
               if (meData.is_premium) break
             } catch {}
             await new Promise((resolve) => setTimeout(resolve, 1000))
           }
-          setShowFlagPicker(true)
+          if (meNow?.is_premium && meNow.fav_team !== code) {
+            try { await paymentsApi.setFavTeam(code); meNow = { ...meNow, fav_team: code } } catch {}
+          }
+          if (meNow) setMe(meNow)
+          const fav = meNow?.fav_team || code
+          setLeaderboard((prev) => prev.map((row) => (me && row.user_id === me.id ? { ...row, fav_team: fav } : row)))
+          setPayStatus('idle')
+          setShowFlagPicker(false)
         } else if (status === 'cancelled') {
           setPayStatus('idle')
         } else {
@@ -207,20 +216,17 @@ export const LeaderboardPage: React.FC = () => {
             {isPremium ? (
               <button className="premium-btn" onClick={() => setShowFlagPicker(true)}>{me?.fav_team ? 'Change avatar' : 'Pick avatar'}</button>
             ) : inTelegram ? (
-              <button className="premium-btn" onClick={buyAvatar} disabled={payStatus === 'loading'}>
-                {payStatus === 'loading' ? 'Opening...' : 'Get avatar for 50 Stars'}
-              </button>
+              <button className="premium-btn" onClick={() => { setPayStatus('idle'); setShowFlagPicker(true) }}>Pick avatar</button>
             ) : null}
           </div>
         )}
         {nickError && <p className="premium-error">{nickError}</p>}
-        {payStatus === 'failed' && <p className="premium-error">Couldn&apos;t start payment. Try again later.</p>}
         <p className="me-zone__hint">
           Name: Latin letters, digits, spaces and _ . - # (3 to 20).
           {isPremium
             ? ' Avatar: any nation, Premier League or European club.'
             : inTelegram
-              ? ' Avatar: any nation, Premier League or European club, 50 Stars once, yours for good.'
+              ? ' Avatar: pick any nation, Premier League or European club, then pay 50 Stars once. Yours for good.'
               : ' Avatars are bought with Stars in Telegram: open Betty in Telegram.'}
         </p>
       </div>
@@ -236,6 +242,13 @@ export const LeaderboardPage: React.FC = () => {
             setShowFlagPicker(false)
           }}
           onClose={() => setShowFlagPicker(false)}
+          {...(!isPremium && inTelegram
+            ? {
+                onBuy: buyAvatar,
+                buyBusy: payStatus === 'loading',
+                buyError: payStatus === 'failed' ? "Couldn't start payment. Try again later." : null,
+              }
+            : {})}
         />
       )}
     </div>

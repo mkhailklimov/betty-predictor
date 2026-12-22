@@ -122,8 +122,9 @@ export const leagueApi = {
 
 // Payments API
 export const paymentsApi = {
-  createStarsInvoice: () =>
-    api.post<{ invoice_url: string; payload: string }>('/api/payments/create-stars-invoice'),
+  // team_code: the crest picked before paying; the server sets it once the payment arrives.
+  createStarsInvoice: (team_code?: string) =>
+    api.post<{ invoice_url: string; payload: string }>('/api/payments/create-stars-invoice', team_code ? { team_code } : {}),
   // how the payment window closed (payment log, release 2.2)
   reportStatus: (payload: string, status: string) =>
     api.post<{ ok: boolean }>('/api/payments/status', { payload, status }),
