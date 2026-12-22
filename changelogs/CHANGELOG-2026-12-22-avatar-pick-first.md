@@ -14,3 +14,6 @@ Only 1 crest was ever bought (harrypohhher, Italy, 23 Nov). 12 players opened th
 - Deployed to DEV: worker betty-api-dev (4d48e24d), Pages dev. Checked in a browser with a mocked Telegram and API (screens at 3x): the grid, the chosen crest, and the pay button sending team_code EPL_ARS.
 - Not yet tested with a real payment: the owner's account is premium (the server answers "Already premium"), so the test needs a non-premium Telegram account in the dev bot.
 - LIVE: not deployed. It needs the owner's go: deploy-worker + live app from a clean worktree.
+
+## LIVE 22 Dec
+The owner said "deploy it live". Deployed from a clean worktree of origin/main ed3da02 (no owner WIP): worker betty-api version cba4ee99 (crons kept), Pages main bundle index-0Ry82E8D.js on app.bettyscores.com. Checks: the invoice endpoint answers 401 without auth, the leaderboard answers 200, and the crest picture for the invoice (EPL_ARS.png) answers 200. The first real purchase is still to be watched in payment_log.
