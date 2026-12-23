@@ -80,3 +80,4 @@ Predict the exact scores, it is free. Good luck!
 - Recipients: 116 (122 numeric tg_ids minus 6 blocked; the 4 internal accounts were added on the owner's request). The channel is not included.
 - The scheduler path was tested with a task sending only to the owner (msg 235, OK).
 - The PC must be on: if it is off at 12:00, the task runs as soon as the PC is back on.
+- 23 Dec: the owner posted the promo in @bettyscores_channel himself today. No channel post from us.
