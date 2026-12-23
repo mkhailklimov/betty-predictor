@@ -73,3 +73,10 @@ Predict the exact scores, it is free. Good luck!
 ## 22 Dec: week 51 prizes PAID
 - The owner sent 100 Stars each to @Meoyi777 (1st) and @Samii8889 (2nd; the DB still says 50, as for wk48/50). Marked paid: `paid 2026_51 1`, `paid 2026_51 2`.
 - Congratulations drafted for the owner to send personally, suggesting a club avatar (50 Stars = half the prize).
+
+## 23 Dec: broadcast SCHEDULED for Thu 24 Dec 12:00 CET
+- The owner said: send to all players tomorrow at 12:00 CET, adding "Play: @bettyscores_bot".
+- Windows Task Scheduler task "Betty Boxing Day broadcast" on the owner's PC runs C:/Users/mihel/betty-broadcast/2026-12-24/send.sh (broadcast with the photo ?v=3 and the "Open Betty" button). Log: send.log in the same folder.
+- Recipients: 112 Telegram players (122 numeric tg_ids, minus 4 internal and 6 blocked). The channel is not included.
+- The scheduler path was tested with a task sending only to the owner (msg 235, OK).
+- The PC must be on: if it is off at 12:00, the task runs as soon as the PC is back on.
