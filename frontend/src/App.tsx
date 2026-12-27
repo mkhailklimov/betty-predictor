@@ -42,7 +42,9 @@ function captureRefSource(): string | undefined {
   const fromStart = startParam?.startsWith('ref_') ? startParam.slice(4)
     // A league link also tells us where the player came from, e.g. "league_master".
     : startParam?.startsWith('league_') ? startParam : undefined
-  return params.get('ref') || params.get('utm_source') || fromStart || undefined
+  // A web league link (?league=facebook) is a source too, like the Telegram league link.
+  const fromLeague = params.get('league') ? `league_${params.get('league')}` : undefined
+  return params.get('ref') || params.get('utm_source') || fromStart || fromLeague || undefined
 }
 
 // League join links: startapp=league_<id>, e.g. league_master for the Master League.
