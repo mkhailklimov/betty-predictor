@@ -129,6 +129,11 @@ export interface LeagueDetail {
 export interface ChampionsResponse {
   week_id: string | null
   results: ChampionEntry[]
+  // live view only (?live=1)
+  live?: boolean
+  scored?: number
+  total?: number
+  updated_at?: string | null
 }
 
 export interface WeeklyReward {

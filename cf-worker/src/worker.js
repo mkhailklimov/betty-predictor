@@ -153,6 +153,12 @@ export default {
     // Hourly: the 90-minute scores of finished cards (release 2.2), then lock started matches.
     try { await refreshLiveResults(env); } catch (e) { console.error('live results failed', e); }
     const now = new Date();
+    // Live standings (27 Dec): at midnight in Belgrade (the owner's clock, DST-safe) score the
+    // cards whose match is over, so the Champions tab shows this week's table while it is played.
+    try {
+      const bgHour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Belgrade', hour: '2-digit', hourCycle: 'h23' }).format(now));
+      if (bgHour === 0) console.log('live standings:', JSON.stringify(await scoreFinishedCards(env, weekBounds(now).week_id)));
+    } catch (e) { console.error('live standings failed', e); }
     const { results: matches } = await env.DB.prepare(
       'SELECT id, time, match_date_utc FROM matches WHERE is_active = 1'
     ).all();
@@ -647,7 +653,16 @@ export default {
       // GET /api/champions?week=... → a specific week_id (e.g. 2026_24)
       if (method === 'GET' && path === '/api/champions') {
         const weekParam = url.searchParams.get('week');
-        let week = weekParam;
+        // ?live=1: this week's table while it is played (scored nightly at 00:00 Belgrade).
+        const live = url.searchParams.get('live') === '1';
+        let week = live ? weekBounds(new Date()).week_id : weekParam;
+        let liveInfo = null;
+        if (live) {
+          liveInfo = await env.DB.prepare(
+            `SELECT COUNT(*) AS total, SUM(correct_answer IS NOT NULL) AS scored, MAX(resolved_at) AS updated_at
+             FROM challenges WHERE week_id = ?`
+          ).bind(week).first();
+        }
         if (!week) {
           // Latest finished week: skip weeks that still have unresolved challenges.
           const row = await env.DB.prepare(
@@ -671,6 +686,7 @@ export default {
         const starsByUser = Object.fromEntries(prizes.map(p => [p.user_id, p.stars]));
         return json({
           week_id: week,
+          ...(live ? { live: true, scored: (liveInfo && liveInfo.scored) || 0, total: (liveInfo && liveInfo.total) || 0, updated_at: (liveInfo && liveInfo.updated_at) || null } : {}),
           results: results.map(c => ({
             rank: c.rank, user_id: c.user_id, username: c.username, week_id: c.week_id,
             points: c.total_points, correct_predictions: c.correct_outcomes,
@@ -2749,6 +2765,23 @@ async function autoCloseWeek(env, weekId) {
   const res = await resolveAnswers(env, answers);
   const close = await closeWeek(env, weekId);
   return { week_id: weekId, ...res, close };
+}
+
+// Live standings (27 Dec): score the cards of a week whose match is over, mid-week, and
+// rebuild the marts so the Champions tab can show this week's table. Never closes the week
+// and never awards Stars: that stays the Monday job (autoCloseWeek -> closeWeek).
+async function scoreFinishedCards(env, weekId) {
+  try { await refreshLiveResults(env); } catch (e) { console.error('live results failed', e); }
+  const { results: due } = await env.DB.prepare(
+    `SELECT c.id, l.score FROM challenges c JOIN challenge_live l ON l.challenge_id = c.id
+     WHERE c.week_id = ? AND c.correct_answer IS NULL AND c.type = 'exact_score'
+       AND l.final = 1 AND l.score IS NOT NULL`
+  ).bind(weekId).all();
+  const answers = {};
+  for (const r of due) if (/^\d+:\d+$/.test(String(r.score))) answers[r.id] = r.score;
+  const res = await resolveAnswers(env, answers);
+  if (res.resolved > 0) await rebuildMarts(env);
+  return { week_id: weekId, ...res };
 }
 
 async function closeWeek(env, weekId) {

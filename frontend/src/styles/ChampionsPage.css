@@ -99,3 +99,46 @@
 /* Results / Exact score / Points headers like the league table (30 Nov) */
 .results-table .table-header .col.num { font-size: 0.68rem; line-height: 1.1; }
 .results-table .col.num { width: 48px; }
+
+/* Live mode (27 Dec): last round / this week switch */
+.champ-toggle {
+  display: flex;
+  gap: 8px;
+  margin: 0 auto 0.75rem;
+  max-width: 360px;
+}
+.champ-toggle__btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(236, 243, 158, 0.4);
+  background: transparent;
+  color: #ECF39E;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.champ-toggle__btn--on {
+  background: #ECF39E;
+  color: #1b2410;
+  border-color: #ECF39E;
+}
+.champ-toggle__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5484d;
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.25);
+}
+.champ-live-note {
+  margin: 0 auto 0.9rem;
+  max-width: 420px;
+  text-align: center;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.6);
+}

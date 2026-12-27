@@ -109,6 +109,8 @@ export const leaderboardApi = {
 export const championsApi = {
   getLastRound: (week?: string) =>
     api.get<ChampionsResponse>(week ? `/api/champions?week=${week}` : '/api/champions'),
+  // this week's table while it is played, scored nightly at 00:00 Belgrade time
+  getLive: () => api.get<ChampionsResponse>('/api/champions?live=1'),
 }
 
 // Leagues API: a channel's own table (join link startapp=league_<id>)
