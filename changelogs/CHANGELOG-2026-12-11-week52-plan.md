@@ -81,3 +81,7 @@ Predict the exact scores, it is free. Good luck!
 - The scheduler path was tested with a task sending only to the owner (msg 235, OK).
 - The PC must be on: if it is off at 12:00, the task runs as soon as the PC is back on.
 - 23 Dec: the owner posted the promo in @bettyscores_channel himself today. No channel post from us.
+
+## 24 Dec: broadcast RESULT
+Ran at 12:00:02 to 12:02:13 CET. 116 sent: **90 delivered**, 26 failed (12 blocked the bot, 9 chat not found, 5 deactivated accounts). Their ids are kept locally, not in git: C:/Users/mihel/betty-broadcast/do-not-send.txt. Leave them out of future lists.
+Full log: C:/Users/mihel/betty-broadcast/2026-12-24/send.log. The Task Scheduler task has run (one-off).
