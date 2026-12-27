@@ -42,3 +42,4 @@ Owner, 27 Dec: "refresh the Champions tab at midnight, so we may compete in live
 - Side effect: a card shows its result and points from the morning after the match, not from Monday.
 - Checked: the dev API (real data) returns week 2026_52 with 0 of 10 scored (Boxing Day results are scored on Monday); screens at 3x with mocked data.
 - LIVE: deploy the worker + app on the owner's go (can go with tomorrow's league launch). The first nightly run is then at 00:00 the next night.
+- Owner, 27 Dec: live mode goes out with tomorrow's launch. The launch deploy = migration 0013 + live worker (624a377) + live app (4acacc3 web league link + 624a377 live Champions), all from a clean worktree of origin/main.
