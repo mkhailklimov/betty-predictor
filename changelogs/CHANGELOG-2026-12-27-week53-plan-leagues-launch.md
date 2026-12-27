@@ -33,3 +33,12 @@ Two links per platform:
 3. Check: Leagues tab lists Betty Facebook and Betty YouTube; GET /api/leagues returns 3 leagues.
 4. Test both links (owner's account is in no league? If it joins, delete the test membership afterwards).
 5. Put the links in the Facebook page / YouTube channel and the video descriptions.
+
+## Live Champions table (624a377, dev)
+Owner, 27 Dec: "refresh the Champions tab at midnight, so we may compete in live mode".
+- Worker: every night at 00:00 Belgrade time (the hourly cron checks the Belgrade hour, so it follows summer time) `scoreFinishedCards` scores this week's cards whose match is final (the same ESPN 90-minute score the Monday close uses), then rebuilds the marts. It never closes the week or awards Stars: Monday 00:00 UTC still does that.
+- API: `/api/champions?live=1` returns this week's table plus `scored` / `total` / `updated_at`. The plain `/api/champions` (last finished week) is unchanged.
+- App: the Champions tab has a "Last round" / "This week" switch (red live dot). It opens on This week once a match of the current week is scored; with nothing scored yet it shows a short note instead of a table of zeros. No Stars column in the live view.
+- Side effect: a card shows its result and points from the morning after the match, not from Monday.
+- Checked: the dev API (real data) returns week 2026_52 with 0 of 10 scored (Boxing Day results are scored on Monday); screens at 3x with mocked data.
+- LIVE: deploy the worker + app on the owner's go (can go with tomorrow's league launch). The first nightly run is then at 00:00 the next night.
