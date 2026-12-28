@@ -67,7 +67,7 @@ export const ChampionsPage: React.FC = () => {
         </button>
       </div>
       {isLive && (
-        <p className="champ-live-note">The table updates every night at 00:00 CET with the matches played that day. Stars are awarded when the week closes on Monday.</p>
+        <p className="champ-live-note">The table updates at 00:00 CET after a match day, once all of that day's matches have ended. Stars are awarded when the week closes on Monday.</p>
       )}
 
       {results.length === 0 ? (
@@ -76,7 +76,7 @@ export const ChampionsPage: React.FC = () => {
           <p className="empty-title">{isLive ? 'No matches scored yet' : 'No results yet'}</p>
           <p className="empty-text">
             {isLive
-              ? 'The live table starts after the first match of the week: it is updated every night at 00:00 CET.'
+              ? 'The live table starts at 00:00 CET after the first match day of the week, once its matches have ended.'
               : 'Weekly results appear here once the round\'s matches are played and scored.'}
           </p>
         </div>

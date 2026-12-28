@@ -2777,6 +2777,15 @@ async function scoreFinishedCards(env, weekId) {
      WHERE c.week_id = ? AND c.correct_answer IS NULL AND c.type = 'exact_score'
        AND l.final = 1 AND l.score IS NOT NULL`
   ).bind(weekId).all();
+  // Rule (owner, 28 Dec): a mid-week update only after the matches have ended. If any card of
+  // the week has kicked off and is not final yet, the table does not move tonight; the next
+  // midnight takes it. No match the day before means nothing new, so no switch either.
+  const playing = await env.DB.prepare(
+    `SELECT COUNT(*) AS n FROM challenges c LEFT JOIN challenge_live l ON l.challenge_id = c.id
+     WHERE c.week_id = ? AND c.correct_answer IS NULL AND c.type = 'exact_score'
+       AND c.kickoff_utc IS NOT NULL AND c.kickoff_utc <= ? AND (l.final IS NULL OR l.final = 0)`
+  ).bind(weekId, new Date().toISOString()).first();
+  if (playing && playing.n > 0) return { week_id: weekId, skipped: 'matches not ended', playing: playing.n };
   const answers = {};
   for (const r of due) if (/^\d+:\d+$/.test(String(r.score))) answers[r.id] = r.score;
   const res = await resolveAnswers(env, answers);

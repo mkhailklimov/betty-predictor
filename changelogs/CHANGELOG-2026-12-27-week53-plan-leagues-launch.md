@@ -43,3 +43,9 @@ Owner, 27 Dec: "refresh the Champions tab at midnight, so we may compete in live
 - Checked: the dev API (real data) returns week 2026_52 with 0 of 10 scored (Boxing Day results are scored on Monday); screens at 3x with mocked data.
 - LIVE: deploy the worker + app on the owner's go (can go with tomorrow's league launch). The first nightly run is then at 00:00 the next night.
 - Owner, 27 Dec: live mode goes out with tomorrow's launch. The launch deploy = migration 0013 + live worker (624a377) + live app (4acacc3 web league link + 624a377 live Champions), all from a clean worktree of origin/main.
+
+## 28 Dec: week 52 prizes corrected, live table rule
+
+- Week 52 (Boxing Day) closed by the Monday cron; no ties in the top 3. The cron's default 100/50 were corrected by SQL to the Boxing Day prizes: 1st KimEli_Stay 250, 2nd ReallRami 100, 3rd urbanflik 100 (new row). All `owed`, note "Boxing Day prize".
+- Rule (owner): mid-week updates only after the matches have ended. `scoreFinishedCards` now skips the night if any card of the week has kicked off and is not final; the next midnight takes it. Week 53: no matches 28-31 Dec, so the first switch is **2 Jan 00:00 CET** (after Leeds v Everton, 1 Jan 21:00 CET).
+- Champions notes in the app reworded to match. Goes live with the launch deploy.
