@@ -49,3 +49,12 @@ Owner, 27 Dec: "refresh the Champions tab at midnight, so we may compete in live
 - Week 52 (Boxing Day) closed by the Monday cron; no ties in the top 3. The cron's default 100/50 were corrected by SQL to the Boxing Day prizes: 1st KimEli_Stay 250, 2nd ReallRami 100, 3rd urbanflik 100 (new row). All `owed`, note "Boxing Day prize".
 - Rule (owner): mid-week updates only after the matches have ended. `scoreFinishedCards` now skips the night if any card of the week has kicked off and is not final; the next midnight takes it. Week 53: no matches 28-31 Dec, so the first switch is **2 Jan 00:00 CET** (after Leeds v Everton, 1 Jan 21:00 CET).
 - Champions notes in the app reworded to match. Goes live with the launch deploy.
+
+## 28 Dec: launch done
+
+- Owner: "start deploy facebook and youtube leagues".
+- Migration 0013 applied: Betty Facebook and Betty YouTube in `leagues` (season 2026_53).
+- Live worker deployed from a clean worktree of origin/main 299deb3 (version cc1f9906): live Champions with the matches-ended rule.
+- Live app deployed from the same tree (bundle index-CFjUxa9e.js): web league link (?league=) and the Champions live/last toggle.
+- Checked on live: crests 200; /api/champions?live=1 = week 2026_53, 0/10 scored. Web links ?league=facebook and ?league=youtube tested in headless Edge: guest created, joined, league page shown. The two test guests and their memberships were deleted afterwards.
+- Week 52 payout list sent by the bot to @bettyscores (message 340): 250 + 100 + 100 = 450 Stars.
