@@ -142,6 +142,7 @@ export default {
           ['Prizes', syncPrizesToSheet],
           ['Challenge Predictions', syncChallengePredictionsToSheet],
           ['Challenge Results', syncChallengeResultsToSheet],
+          ['Leagues and payments', syncLeaguesPaymentsToSheet],
         ]) {
           try { console.log(tab, 'sync:', JSON.stringify(await fn(env))); }
           catch (e) { console.error(tab, 'sync failed', e); }
@@ -747,6 +748,15 @@ export default {
         }
         const result = await syncUsersToSheet(env);
         return json(result);
+      }
+
+      // --- Admin: Leagues, League Members, Payment Log, Avatar Purchases tabs (?dry=1: rows only) ---
+      if (method === 'POST' && path === '/api/admin/sync-leagues-payments') {
+        const token = getToken(request);
+        if (!env.ADMIN_TOKEN || token !== env.ADMIN_TOKEN) {
+          return json({ detail: 'Unauthorized' }, 401);
+        }
+        return json(await syncLeaguesPaymentsToSheet(env, { dryRun: url.searchParams.get('dry') === '1' }));
       }
 
       // --- Admin: mirror predictions D1 → "Bets" tab ---
@@ -2959,6 +2969,42 @@ async function syncChallengeResultsToSheet(env) {
     c.points, c.correct_answer || '', c.resolved_at || '',
   ].map(v => v == null ? '' : String(v)));
   return appendSheetSnapshot(env, 'Challenge Results', CHALLENGE_RESULTS_HEADER, rows);
+}
+
+// Leagues and payments in the Friday sheet copy (owner, 29 Dec 2026). Same style as the other
+// tabs: each Friday adds a full copy stamped with its Sync Week. dryRun returns the rows only.
+const LEAGUES_HEADER = ['Sync Week', 'League ID', 'Name', 'Season Start Week', 'Members', 'Created At'];
+const LEAGUE_MEMBERS_HEADER = ['Sync Week', 'League ID', 'League Name', 'User ID', 'Username', 'TG ID', 'Joined At'];
+const PAYMENT_LOG_HEADER = ['Sync Week', 'ID', 'User ID', 'Username', 'TG ID', 'Step', 'Stars', 'Avatar', 'Payload', 'Created At'];
+const AVATAR_PURCHASES_HEADER = ['Sync Week', 'ID', 'User ID', 'Username', 'TG ID', 'Stars', 'Avatar', 'Charge ID', 'Payload', 'Purchased At'];
+
+// The avatar code at the end of an invoice payload: premium_<tg>_<ms>[_<code>] (codes may hold "_").
+const payloadAvatar = payload => String(payload || '').split('_').slice(3).join('_');
+
+async function syncLeaguesPaymentsToSheet(env, { dryRun = false } = {}) {
+  const syncWeek = weekBounds(new Date()).week_id;
+  const str = row => row.map(v => v == null ? '' : String(v));
+  const { results: leagues } = await env.DB.prepare(
+    `SELECT l.*, (SELECT COUNT(*) FROM league_members m WHERE m.league_id = l.id) AS members
+     FROM leagues l ORDER BY l.created_at, l.id`).all();
+  const { results: members } = await env.DB.prepare(
+    `SELECT m.*, l.name AS league_name, u.username, u.tg_id
+     FROM league_members m LEFT JOIN leagues l ON l.id = m.league_id LEFT JOIN users u ON u.id = m.user_id
+     ORDER BY m.league_id, m.joined_at`).all();
+  const { results: plog } = await env.DB.prepare(
+    `SELECT p.*, u.username FROM payment_log p LEFT JOIN users u ON u.id = p.user_id ORDER BY p.id`).all();
+  const { results: bought } = await env.DB.prepare(
+    `SELECT p.*, u.username FROM premium_purchases p LEFT JOIN users u ON u.id = p.user_id ORDER BY p.id`).all();
+  const tabs = [
+    ['Leagues', LEAGUES_HEADER, leagues.map(l => str([syncWeek, l.id, l.name, l.season_start_week, l.members, l.created_at]))],
+    ['League Members', LEAGUE_MEMBERS_HEADER, members.map(m => str([syncWeek, m.league_id, m.league_name, m.user_id, m.username, m.tg_id, m.joined_at]))],
+    ['Payment Log', PAYMENT_LOG_HEADER, plog.map(p => str([syncWeek, p.id, p.user_id, p.username, p.tg_id, p.step, p.stars, payloadAvatar(p.payload), p.payload, p.created_at]))],
+    ['Avatar Purchases', AVATAR_PURCHASES_HEADER, bought.map(p => str([syncWeek, p.id, p.user_id, p.username, p.tg_id, p.stars_amount, payloadAvatar(p.invoice_payload), p.telegram_payment_charge_id, p.invoice_payload, p.purchased_at]))],
+  ];
+  if (dryRun) return { ok: true, dry: true, sync_week: syncWeek, tabs: tabs.map(([tab, header, rows]) => ({ tab, header, rows: rows.length, sample: rows.slice(0, 2) })) };
+  const out = [];
+  for (const [tab, header, rows] of tabs) out.push(await appendSheetSnapshot(env, tab, header, rows));
+  return { ok: true, sync_week: syncWeek, tabs: out };
 }
 
 async function sheetsFetch(url, token, method, body) {

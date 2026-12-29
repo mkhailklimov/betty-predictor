@@ -64,3 +64,10 @@ Owner, 27 Dec: "refresh the Champions tab at midnight, so we may compete in live
 - Arvin's feedback: some players think the prizes are fake. Answer: a "Stars paid" poster (2,400+ Stars, 15 winners, paid since July) built from the owner's gift screenshots. The files are kept locally in C:/Users/mihel/betty-broadcast/2026-12-29-payouts/ (private chats, not in git); there is a copy on the Desktop. Post text drafted.
 - KimEli_Stay's 250 Stars were sent on 29 Dec at 08:19 (screenshot). The owner sent congratulations directly to all three week 52 winners (join the channel, share the game).
 - Ideas not built yet: "Paid" marks in Hall of Fame/Champions, a "Stars paid" counter, and a "Why it's safe" block in Rules & Privacy.
+
+## 29 Dec: leagues and payments in the Friday sheet copy
+
+- Owner: keep the Betty Master Data copy weekly, Friday 06:00 UTC, as it is (daily full copies would reach Google's 10M-cell limit in about 6 months).
+- New tabs in the Friday copy, same style (full copy stamped with Sync Week): Leagues, League Members, Payment Log, Avatar Purchases (the avatar code is taken from the invoice payload).
+- Manual trigger: POST /api/admin/sync-leagues-payments (admin token; ?dry=1 returns the rows without writing).
+- Queries checked read-only on betty-db: 3 leagues, 83 members, 26 payment log rows, 1 purchase. Deployed to dev (389471f4); NOT live yet. The live worker needs a deploy before Fri 1 Jan 06:00 UTC for the first copy.
