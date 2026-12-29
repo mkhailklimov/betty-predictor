@@ -58,3 +58,9 @@ Owner, 27 Dec: "refresh the Champions tab at midnight, so we may compete in live
 - Live app deployed from the same tree (bundle index-CFjUxa9e.js): web league link (?league=) and the Champions live/last toggle.
 - Checked on live: crests 200; /api/champions?live=1 = week 2026_53, 0/10 scored. Web links ?league=facebook and ?league=youtube tested in headless Edge: guest created, joined, league page shown. The two test guests and their memberships were deleted afterwards.
 - Week 52 payout list sent by the bot to @bettyscores (message 340): 250 + 100 + 100 = 450 Stars.
+
+## 29 Dec: trust poster, week 52 congratulations
+
+- Arvin's feedback: some players think the prizes are fake. Answer: a "Stars paid" poster (2,400+ Stars, 15 winners, paid since July) built from the owner's gift screenshots. The files are kept locally in C:/Users/mihel/betty-broadcast/2026-12-29-payouts/ (private chats, not in git); there is a copy on the Desktop. Post text drafted.
+- KimEli_Stay's 250 Stars were sent on 29 Dec at 08:19 (screenshot). The owner sent congratulations directly to all three week 52 winners (join the channel, share the game).
+- Ideas not built yet: "Paid" marks in Hall of Fame/Champions, a "Stars paid" counter, and a "Why it's safe" block in Rules & Privacy.
