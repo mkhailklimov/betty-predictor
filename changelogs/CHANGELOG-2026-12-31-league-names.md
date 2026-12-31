@@ -26,11 +26,11 @@ Owner, 31 Dec: start asap. Needs from owner: Meta app (Consumer, Facebook Login,
 - Facebook app "Betty Scores" (App ID 2630129571150310) made by owner; login tested OK on dev (owner as admin). Going public needs Meta business verification: owner has no company and is unsure about giving a home address, so Facebook stays OFF on live (FACEBOOK_APP_ID set on dev only). Code is ready; set FACEBOOK_APP_ID on live after verification.
 - Google: project "Betty" (betty-490312) in the owner's Google Cloud account, Auth Platform External, branding without logo (no review), redirect URIs app + dev /auth/google. Client ID 107969872832-uee4dm0rrobmgv37q2utbi1forvq99jm.apps.googleusercontent.com; GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET set on live and dev. Tested on dev: "Mikhail K." from Google.
 - LIVE 31 Dec: worker + frontend deployed; live shows only "Continue with Google" on the name box and league link page.
-- Owner test accounts deleted (Facebook "Mihail K.", Google "Mikhail K.", 20 picks). Still to decide: "Neymar" (incognito guest 14:55, 10 picks, maybe owner's) and 4 bot guests from my browser checks (3 on dev at 14:27/14:28/14:56, 1 on live 15:05 ref league_youtube).
+- Owner test accounts deleted (Facebook "Mihail K.", Google "Mikhail K.", 20 picks). "Neymar" and the 4 bot guests: decided, see Clean-up below.
 - Note: the first Google try in incognito made two nameless guests and no login; the second try worked. Unexplained; watch on phones.
 - Note: Google shows "betty-scores-app.pages.dev" as the app name on dev (unverified app shows its domain); on live it shows bettyscores.com.
 
 ## Clean-up after the Google launch (31 Dec)
 
 - Deleted from the live database: 4 nameless guests created by my browser checks (3 at 14:27-14:56, 1 at 15:05 tagged league_youtube) and their 3 picks.
-- "Neymar" (owner's incognito test guest, 10 picks) kept, but added to INTERNAL_TG_IDS in the worker: still on the all-time leaderboard, never a weekly Stars winner. Takes effect after the next live worker deploy.
+- "Neymar" (owner's incognito test guest, 10 picks) kept, but added to INTERNAL_TG_IDS in the worker: still on the all-time leaderboard, never a weekly Stars winner (commit 25ccfbd). LIVE 31 Dec, worker 0bc0e579.
