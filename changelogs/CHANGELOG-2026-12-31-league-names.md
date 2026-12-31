@@ -21,3 +21,11 @@ Owner, 31 Dec: start asap. Needs from owner: Meta app (Consumer, Facebook Login,
 - Rules page: Facebook/Google privacy text + "Delete your data" (#delete-data). Meta URLs: privacy and data deletion = https://app.bettyscores.com/?tab=rules
 - Migration 0014 (provider_uid + unique index) APPLIED to live D1 31 Dec with owner's OK (773 users, 0 linked).
 - Waiting for owner: Facebook App ID + Google Client ID (vars), FACEBOOK_APP_SECRET + GOOGLE_CLIENT_SECRET via `wrangler secret put` (prod and --env dev). Redirect URIs to register: https://app.bettyscores.com/auth/facebook|google and https://dev.betty-scores-app.pages.dev/auth/facebook|google
+
+## Google login LIVE, 31 Dec
+- Facebook app "Betty Scores" (App ID 2630129571150310) made by owner; login tested OK on dev (owner as admin). Going public needs Meta business verification: owner has no company and is unsure about giving a home address, so Facebook stays OFF on live (FACEBOOK_APP_ID set on dev only). Code is ready; set FACEBOOK_APP_ID on live after verification.
+- Google: project "Betty" (betty-490312) in the owner's Google Cloud account, Auth Platform External, branding without logo (no review), redirect URIs app + dev /auth/google. Client ID 107969872832-uee4dm0rrobmgv37q2utbi1forvq99jm.apps.googleusercontent.com; GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET set on live and dev. Tested on dev: "Mikhail K." from Google.
+- LIVE 31 Dec: worker + frontend deployed; live shows only "Continue with Google" on the name box and league link page.
+- Owner test accounts deleted (Facebook "Mihail K.", Google "Mikhail K.", 20 picks). Still to decide: "Neymar" (incognito guest 14:55, 10 picks, maybe owner's) and 4 bot guests from my browser checks (3 on dev at 14:27/14:28/14:56, 1 on live 15:05 ref league_youtube).
+- Note: the first Google try in incognito made two nameless guests and no login; the second try worked. Unexplained; watch on phones.
+- Note: Google shows "betty-scores-app.pages.dev" as the app name on dev (unverified app shows its domain); on live it shows bettyscores.com.
