@@ -14,3 +14,10 @@ Owner, 31 Dec: the Facebook and YouTube leagues filled with "Guest" rows; player
 
 ## Next: option 2, real Facebook / Google login
 Owner, 31 Dec: start asap. Needs from owner: Meta app (Consumer, Facebook Login, site app.bettyscores.com) App ID; Google OAuth Web client ID (origin https://app.bettyscores.com). Secrets only via wrangler secret, never in chat. I build login buttons, server check, privacy + data-deletion pages on dev. Limits: Google login blocked in YouTube/Facebook in-app browsers; Google gives the Google account name, not the YouTube handle.
+
+## Option 2 built on dev (commit dfd3d80), 31 Dec
+- Redirect login (no pop-ups): `SocialLogin.tsx` buttons on the league name form and the Play nickname bar; provider returns to `<site>/auth/facebook|google`; `POST /api/user/social` swaps the code, links the account to the browser guest (provider, provider_uid, display_name, avatar_url), or switches to the guest already linked (picks + league move, old guest merged_into). `GET /api/auth/config` gives the public ids; buttons hidden until set.
+- Name in tables: first name + last initial ("Anna K."), owner OK 31 Dec. A typed nickname stays.
+- Rules page: Facebook/Google privacy text + "Delete your data" (#delete-data). Meta URLs: privacy and data deletion = https://app.bettyscores.com/?tab=rules
+- Migration 0014 (provider_uid + unique index) APPLIED to live D1 31 Dec with owner's OK (773 users, 0 linked).
+- Waiting for owner: Facebook App ID + Google Client ID (vars), FACEBOOK_APP_SECRET + GOOGLE_CLIENT_SECRET via `wrangler secret put` (prod and --env dev). Redirect URIs to register: https://app.bettyscores.com/auth/facebook|google and https://dev.betty-scores-app.pages.dev/auth/facebook|google
