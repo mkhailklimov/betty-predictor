@@ -25,8 +25,10 @@ const ALLOWED_TEAMS = new Set(AVATARS.filter(a => a.group !== 'special').map(a =
 
 // Internal/test accounts — excluded from gold marts (Champions/Leaderboard).
 // MikeKlimov, bettyscores bot, bet_monitoring, TestUser, Illyria30_ad (added
-// 2026-10-11). Not ranked, so never awarded a Stars prize.
-const INTERNAL_TG_IDS = new Set(['1056798742', '8513208258', '7653593987', 'test_123', '8995334871']);
+// 2026-10-11), Neymar = owner's incognito test guest (added 2026-12-31).
+// Not ranked, so never awarded a Stars prize.
+const INTERNAL_TG_IDS = new Set(['1056798742', '8513208258', '7653593987', 'test_123', '8995334871',
+  'guest:6e55c5be-5daa-4648-96f4-ba171bdd63bb']);
 
 // Who can be ranked for the weekly Stars: Telegram players, and browser guests
 // who chose a nickname (default guest name is 'Guest'). Takes a silver dimUser row.

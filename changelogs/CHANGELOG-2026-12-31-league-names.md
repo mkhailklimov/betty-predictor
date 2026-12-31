@@ -29,3 +29,8 @@ Owner, 31 Dec: start asap. Needs from owner: Meta app (Consumer, Facebook Login,
 - Owner test accounts deleted (Facebook "Mihail K.", Google "Mikhail K.", 20 picks). Still to decide: "Neymar" (incognito guest 14:55, 10 picks, maybe owner's) and 4 bot guests from my browser checks (3 on dev at 14:27/14:28/14:56, 1 on live 15:05 ref league_youtube).
 - Note: the first Google try in incognito made two nameless guests and no login; the second try worked. Unexplained; watch on phones.
 - Note: Google shows "betty-scores-app.pages.dev" as the app name on dev (unverified app shows its domain); on live it shows bettyscores.com.
+
+## Clean-up after the Google launch (31 Dec)
+
+- Deleted from the live database: 4 nameless guests created by my browser checks (3 at 14:27-14:56, 1 at 15:05 tagged league_youtube) and their 3 picks.
+- "Neymar" (owner's incognito test guest, 10 picks) kept, but added to INTERNAL_TG_IDS in the worker: still on the all-time leaderboard, never a weekly Stars winner. Takes effect after the next live worker deploy.
