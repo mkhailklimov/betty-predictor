@@ -517,8 +517,12 @@ export default {
       if (method === 'POST' && path === '/api/league/join') {
         const token = await resolveTgIdStr(request, env);
         if (!token) return json({ detail: 'Unauthorized' }, 401);
-        const user = await env.DB.prepare('SELECT id FROM users WHERE tg_id = ?').bind(token).first();
+        const user = await env.DB.prepare('SELECT id, username, auth_source FROM users WHERE tg_id = ?').bind(token).first();
         if (!user) return json({ detail: 'User not found' }, 404);
+        // 31 Dec: a browser guest joins a league only with a name, so tables never show "Guest".
+        if (user.auth_source === 'guest' && (!user.username || user.username === 'Guest')) {
+          return json({ detail: 'Pick your name first', code: 'need_name' }, 400);
+        }
         const body = await request.json().catch(() => ({}));
         const leagueId = String(body.league || '').trim().toLowerCase();
         if (!/^[a-z0-9_-]{2,32}$/.test(leagueId)) return json({ detail: 'Invalid league' }, 400);
@@ -542,7 +546,7 @@ export default {
         if (!me) return json({ detail: 'Unauthorized' }, 401);
         const { results } = await env.DB.prepare(
           `SELECT l.*,
-                  (SELECT COUNT(*) FROM league_members lm JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL
+                  (SELECT COUNT(*) FROM league_members lm JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL AND NOT (u.auth_source = 'guest' AND (u.username IS NULL OR u.username = 'Guest'))
                     WHERE lm.league_id = l.id) AS members
            FROM leagues l ORDER BY l.created_at`
         ).all();
@@ -598,7 +602,7 @@ export default {
                   COALESCE(SUM(gc.correct_outcomes), 0) AS correct_results,
                   COALESCE(SUM(gc.correct_scores), 0) AS exact_scores
            FROM league_members lm
-           JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL
+           JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL AND NOT (u.auth_source = 'guest' AND (u.username IS NULL OR u.username = 'Guest'))
            CROSS JOIN (SELECT ? AS w) l_start
            LEFT JOIN gold_champions gc ON gc.user_id = lm.user_id AND gc.week_id >= l_start.w
            WHERE lm.league_id = ?
@@ -1546,7 +1550,7 @@ async function leagueTable(env, league, meId) {
             COALESCE(SUM(gc.correct_outcomes), 0) AS correct_results,
             COALESCE(SUM(gc.correct_scores), 0) AS exact_scores
      FROM league_members lm
-     JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL
+     JOIN users u ON u.id = lm.user_id AND u.merged_into IS NULL AND NOT (u.auth_source = 'guest' AND (u.username IS NULL OR u.username = 'Guest'))
      CROSS JOIN (SELECT ? AS w) l_start
            LEFT JOIN gold_champions gc ON gc.user_id = lm.user_id AND gc.week_id >= l_start.w
      WHERE lm.league_id = ?
