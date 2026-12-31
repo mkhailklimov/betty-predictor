@@ -243,6 +243,70 @@ export default {
         return json({ ok: true });
       }
 
+      // --- Facebook / Google login (31 Dec 2026, migration 0014) ---
+      // GET /api/auth/config  public client ids; a login button shows only when its id is set.
+      if (method === 'GET' && path === '/api/auth/config') {
+        return json({ facebook_app_id: env.FACEBOOK_APP_ID || null, google_client_id: env.GOOGLE_CLIENT_ID || null });
+      }
+
+      // POST /api/user/social {provider, code, redirect_uri}  (Authorization: guest <token>)
+      // Redirect login: the provider sends the player back to app.bettyscores.com/auth/<provider>
+      // with a code; the site posts it here. We swap the code for the account's id and name,
+      // then link it to the browser guest, or switch to the guest already linked to that account
+      // (same player on a new device; this guest's picks and league move over).
+      if (method === 'POST' && path === '/api/user/social') {
+        const auth = await resolveTgId(request, env);
+        if (!auth || auth.authSource !== 'guest') return json({ detail: 'Browser guest session required' }, 401);
+        const body = await request.json().catch(() => ({}));
+        const provider = String(body.provider || '');
+        const redirectUri = String(body.redirect_uri || '');
+        const code = String(body.code || '');
+        if (!['facebook', 'google'].includes(provider) || !code) return json({ detail: 'Bad login request' }, 400);
+        if (!SOCIAL_REDIRECTS.includes(redirectUri.replace(/\/(facebook|google)$/, ''))) {
+          return json({ detail: 'Bad redirect' }, 400);
+        }
+        let profile;
+        try {
+          profile = await socialProfile(env, provider, code, redirectUri);
+        } catch (e) {
+          console.error('social login failed:', provider, e && e.message);
+          return json({ detail: 'Login failed, try again' }, 400);
+        }
+        const me = await env.DB.prepare('SELECT * FROM users WHERE tg_id = ?').bind(auth.tgId).first();
+        if (!me) return json({ detail: 'User not found' }, 404);
+        const linked = await env.DB.prepare(
+          'SELECT * FROM users WHERE provider = ? AND provider_uid = ? AND merged_into IS NULL'
+        ).bind(provider, profile.uid).first();
+
+        if (linked && linked.id !== me.id) {
+          // Same Facebook/Google account seen before: continue as that player.
+          await env.DB.batch([
+            env.DB.prepare(
+              `UPDATE challenge_predictions SET user_id = ? WHERE user_id = ?
+                 AND challenge_id NOT IN (SELECT challenge_id FROM challenge_predictions WHERE user_id = ?)`
+            ).bind(linked.id, me.id, linked.id),
+            env.DB.prepare(
+              `UPDATE league_members SET user_id = ? WHERE user_id = ?
+                 AND NOT EXISTS (SELECT 1 FROM league_members WHERE user_id = ?)`
+            ).bind(linked.id, me.id, linked.id),
+            env.DB.prepare('DELETE FROM league_members WHERE user_id = ?').bind(me.id),
+            env.DB.prepare('UPDATE users SET merged_into = ?, updated_at = datetime("now") WHERE id = ?').bind(linked.id, me.id),
+            env.DB.prepare('UPDATE users SET avatar_url = ?, updated_at = datetime("now") WHERE id = ?').bind(profile.picture, linked.id),
+          ]);
+          const fresh = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(linked.id).first();
+          return json({ ok: true, switched: true, guest_token: fresh.guest_token, username: fresh.username, provider });
+        }
+
+        // First login with this account: the name from Facebook/Google replaces "Guest";
+        // a nickname the player typed before stays.
+        const name = (!me.username || me.username === 'Guest') ? profile.publicName : me.username;
+        await env.DB.prepare(
+          `UPDATE users SET provider = ?, provider_uid = ?, display_name = ?, avatar_url = ?, username = ?,
+                  updated_at = datetime("now") WHERE id = ?`
+        ).bind(provider, profile.uid, profile.fullName, profile.picture, name, me.id).run();
+        return json({ ok: true, switched: false, guest_token: me.guest_token, username: name, provider });
+      }
+
       // --- v2 guest accounts (§5.3) ---
       // Mint a guest user with an opaque token. Guests play and appear on the
       // leaderboard but are prize-ineligible until they log in with Telegram.
@@ -1478,6 +1542,56 @@ async function verifyLoginWidget(payload, botToken) {
 //   tgauth <json>      → widget (Telegram Login Widget)
 //   guest <token>       → guest (server-issued opaque token)
 //   Bearer <tg_id>     → legacy (rollout only)
+// --- Facebook / Google login helpers (31 Dec 2026) ---
+// Sites allowed to receive the login (redirect_uri = <site>/auth/<provider>).
+const SOCIAL_REDIRECTS = ['https://app.bettyscores.com/auth', 'https://dev.betty-scores-app.pages.dev/auth'];
+
+// Name shown in tables: first name + last initial ("Anna K."), as the account has it.
+function socialPublicName(first, last, full) {
+  first = String(first || '').trim();
+  last = String(last || '').trim();
+  let n = first ? (last ? `${first} ${Array.from(last)[0]}.` : first) : String(full || '').trim();
+  n = n.replace(/\s+/g, ' ');
+  if (Array.from(n).length > 24) n = Array.from(n).slice(0, 24).join('');
+  return n || 'Player';
+}
+
+async function socialProfile(env, provider, code, redirectUri) {
+  if (provider === 'facebook') {
+    if (!env.FACEBOOK_APP_ID || !env.FACEBOOK_APP_SECRET) throw new Error('facebook not configured');
+    const q = new URLSearchParams({ client_id: env.FACEBOOK_APP_ID, client_secret: env.FACEBOOK_APP_SECRET,
+                                    redirect_uri: redirectUri, code });
+    const tok = await (await fetch(`https://graph.facebook.com/v21.0/oauth/access_token?${q}`)).json();
+    if (!tok.access_token) throw new Error('facebook token: ' + JSON.stringify(tok.error || tok));
+    const me = await (await fetch(
+      `https://graph.facebook.com/v21.0/me?fields=id,name,first_name,last_name,picture.type(large)&access_token=${encodeURIComponent(tok.access_token)}`
+    )).json();
+    if (!me.id) throw new Error('facebook me: ' + JSON.stringify(me.error || me));
+    return { uid: String(me.id), fullName: me.name || null,
+             publicName: socialPublicName(me.first_name, me.last_name, me.name),
+             picture: (me.picture && me.picture.data && !me.picture.data.is_silhouette && me.picture.data.url) || null };
+  }
+  if (provider === 'google') {
+    if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) throw new Error('google not configured');
+    const res = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
+                                  redirect_uri: redirectUri, code, grant_type: 'authorization_code' }),
+    });
+    const tok = await res.json();
+    if (!tok.id_token) throw new Error('google token: ' + JSON.stringify(tok.error || tok));
+    // The id_token came straight from Google over TLS (code exchange), so its payload is trusted.
+    const b64 = tok.id_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const bin = atob(b64 + '='.repeat((4 - b64.length % 4) % 4));
+    const c = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0))));
+    if (c.aud !== env.GOOGLE_CLIENT_ID || !c.sub) throw new Error('google claims');
+    return { uid: String(c.sub), fullName: c.name || null,
+             publicName: socialPublicName(c.given_name, c.family_name, c.name), picture: c.picture || null };
+  }
+  throw new Error('unknown provider');
+}
+
 async function resolveTgId(request, env) {
   const auth = request.headers.get('Authorization') || '';
 

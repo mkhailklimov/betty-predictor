@@ -150,3 +150,11 @@ export const rewardsApi = {
 }
 
 export default api
+
+// Facebook / Google login for browser players (31 Dec 2026)
+export const authApi = {
+  config: () => api.get<{ facebook_app_id: string | null; google_client_id: string | null }>('/api/auth/config'),
+  social: (provider: string, code: string, redirect_uri: string) =>
+    api.post<{ ok: boolean; switched: boolean; guest_token: string; username: string; provider: string }>(
+      '/api/user/social', { provider, code, redirect_uri }),
+}

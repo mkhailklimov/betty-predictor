@@ -2,6 +2,7 @@ import React from 'react'
 import WebApp from '@twa-dev/sdk'
 import { guestApi } from '../services/api'
 import '../styles/NicknameBar.css'
+import { SocialLoginButtons } from './SocialLogin'
 
 const NICK_KEY = 'betty_guest_nickname'
 
@@ -53,6 +54,7 @@ export const NicknameBar: React.FC = () => {
       <div className="nick-bar__text">
         Pick a nickname to compete for Telegram Stars. Your YouTube or Facebook name works.
       </div>
+      <SocialLoginButtons />
       <div className="nick-bar__row">
         <input
           className="nick-bar__input"

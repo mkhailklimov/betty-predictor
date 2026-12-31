@@ -1,0 +1,44 @@
+/* Facebook / Google login buttons (31 Dec 2026) */
+.social-login {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.social-login__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.social-login__btn--fb {
+  background: #1877f2;
+  color: #fff;
+}
+
+.social-login__btn--google {
+  background: #fff;
+  color: #1f1f1f;
+  border: 1px solid #dadce0;
+}
+
+.social-login__or {
+  text-align: center;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+.social-login__back {
+  color: #ffd90f;
+  font-weight: 700;
+  margin-left: 0.3rem;
+}

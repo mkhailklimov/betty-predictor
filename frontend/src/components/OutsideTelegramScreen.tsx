@@ -6,6 +6,7 @@ import { LeaguePage } from '../pages/LeaguePage'
 import { MainPage } from '../pages/MainPage'
 import { guestApi, leagueApi } from '../services/api'
 import '../styles/NicknameBar.css'
+import { SocialCallback, SocialLoginButtons, isSocialCallback } from './SocialLogin'
 import '../styles/OutsideTelegramScreen.css'
 
 interface OutsideTelegramScreenProps {
@@ -141,6 +142,7 @@ export const OutsideTelegramScreen: React.FC<OutsideTelegramScreenProps> = ({ on
 
         {/* Content */}
         <div className="landing__content">
+          {isSocialCallback() && <SocialCallback />}
           {section === 'play' && (
             <>
               <MainPage />
@@ -166,8 +168,9 @@ export const OutsideTelegramScreen: React.FC<OutsideTelegramScreenProps> = ({ on
           {section === 'leagues' && needName && (
             <form className="nick-bar" onSubmit={submitName}>
               <div className="nick-bar__text">
-                Join <strong>{leagueTitle}</strong>: type your name for the table. Your Facebook or YouTube name works.
+                Join <strong>{leagueTitle}</strong>: your name for the table.
               </div>
+              <SocialLoginButtons league={urlLeague} />
               <div className="nick-bar__row">
                 <input
                   className="nick-bar__input"
