@@ -30,4 +30,4 @@ All checks were desktop browser only (3x), not phone/Telegram.
 ## 2 Jan 2027: short league links (dev)
 - Owner: YouTube cuts long links in Shorts descriptions (and they can't be tapped). Added Pages redirects in frontend/public/_redirects: /yt and /YT and /yt/ -> /?league=youtube, /fb and /FB and /fb/ -> /?league=facebook (302).
 - Dev deployed + checked: curl 302s; headless browser at 3x lands on the "Join Betty YouTube/Facebook" name form. Desktop only, not phone/Telegram.
-- LIVE: not yet, waiting for owner's deploy.
+- LIVE 2 Jan 2027 (owner: deploy): frontend deployed, app.bettyscores.com/yt and /fb return 302 to the league pages; live page shows the Join form.
