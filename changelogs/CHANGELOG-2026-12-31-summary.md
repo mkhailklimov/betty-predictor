@@ -26,3 +26,8 @@ Details: CHANGELOG-2026-12-31-league-names.md
 - Week 53 closes automatically Mon 4 Jan 00:00 UTC; check the result and pay winners after owner confirms.
 
 All checks were desktop browser only (3x), not phone/Telegram.
+
+## 2 Jan 2027: short league links (dev)
+- Owner: YouTube cuts long links in Shorts descriptions (and they can't be tapped). Added Pages redirects in frontend/public/_redirects: /yt and /YT and /yt/ -> /?league=youtube, /fb and /FB and /fb/ -> /?league=facebook (302).
+- Dev deployed + checked: curl 302s; headless browser at 3x lands on the "Join Betty YouTube/Facebook" name form. Desktop only, not phone/Telegram.
+- LIVE: not yet, waiting for owner's deploy.
